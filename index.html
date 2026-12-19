@@ -677,6 +677,16 @@
     color:#fff; background:var(--accent); border-color:var(--accent);
   }
   .mini-main:hover{ background:var(--accent-2); border-color:var(--accent-2) }
+  .fbsend{
+    margin-top:10px; padding:10px 12px; border-radius:12px;
+    background:#f3f0e8; border:1px solid var(--line);
+    font-size:12px; line-height:1.9; color:var(--ink2, #5c574e);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .fbsend b{ color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:.3px }
+  .fbsend a{ color:var(--accent); text-decoration:none; border-bottom:1px dashed var(--accent-line2) }
+  .fbsend a:hover{ border-bottom-style:solid }
+  .fbsend .mini{ margin-left:auto }
   .fbtip{ margin-top:10px; font-size:11px; line-height:1.65; color:#a9a298 }
   .fbtip.ok{ color:var(--good) }
   input[type=color]{
@@ -1135,7 +1145,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.2 · 有下载页</small></span>
+        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.3 · 有下载页</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1222,6 +1232,10 @@
           <span class="fbcnt" id="fbCnt">0 / 800</span>
         </div>
         <div class="fbtip" id="fbTip">复制出来的内容会带上版本号、当前题库和题目数，方便我定位问题。反馈只存在你这台设备上，点复制或提 Issue 才发出去。</div>
+        <div class="fbsend">
+          <span>想直接跟我说：QQ <b>2497407644</b> · 邮箱 <a href="mailto:2497407644@qq.com">2497407644@qq.com</a></span>
+          <button class="mini" id="fbMail" type="button">发邮件给我</button>
+        </div>
       </div>
     </details>
 
@@ -3789,8 +3803,10 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "2.2";
+const APP_VER = "2.3";
 const REPO_URL = "https://github.com/lubaiye/beiba";
+const FB_QQ = "2497407644";
+const FB_EMAIL = "2497407644@qq.com";
 
 function bankLabelNow(){
   return (BANK_META && BANK_META.id !== "builtin") ? BANK_META.label : "内置题库";
@@ -3803,7 +3819,8 @@ function fbPayload(){
   return "【背吧反馈】\n" + txt + "\n\n——\n"
     + "版本 " + APP_VER + "｜题库「" + bankLabelNow() + "」" + (BANK ? BANK.length : 0) + " 题"
     + "｜已通过 " + passedCount() + " / " + (BANK ? BANK.length : 0)
-    + "｜" + plat;
+    + "｜" + plat
+    + "\n→ 发给我：QQ " + FB_QQ + "｜邮箱 " + FB_EMAIL;
 }
 
 function fbTip(msg, ok){
@@ -3877,6 +3894,17 @@ function initFeedback(){
       + "&body=" + encodeURIComponent(body);
     try{ window.open(url, "_blank"); }catch(e){ location.href = url; }
     fbTip("已在浏览器里打开 GitHub 提 Issue 页面，提交前可以先改改标题。", true);
+  });
+
+  const mail = document.getElementById("fbMail");
+  if(mail) mail.addEventListener("click", () => {
+    const body = fbPayload();
+    const url = "mailto:" + FB_EMAIL
+      + "?subject=" + encodeURIComponent("【背吧反馈】" + (box.value.trim().slice(0, 20) || "使用建议"))
+      + "&body=" + encodeURIComponent(body);
+    try{ location.href = url; }catch(e){}
+    copyText(body);
+    fbTip("已尝试打开邮件 App；没反应的话，内容也复制好了，直接发到 " + FB_EMAIL + " 或 QQ " + FB_QQ + "。", true);
   });
 
   document.getElementById("fbClear").addEventListener("click", () => {
