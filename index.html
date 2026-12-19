@@ -338,6 +338,63 @@
   .page{ display:none; position:relative; z-index:1 }
   .pagewrap{ max-width:820px; margin:0 auto; padding:20px 18px 26px }
 @media (max-width:560px){ .pagewrap{ padding:16px 14px 30px } }
+
+  /* ==================================================================
+     电脑端（宽屏）：底部分栏变左侧竖向导航，内容放宽，分析/签到双列
+     ================================================================== */
+  @media (min-width: 1000px){
+    body{ padding-left:108px }
+    .tabbar{
+      top:0; bottom:0; right:auto; width:108px; height:100vh;
+      flex-direction:column; justify-content:center; gap:6px;
+      padding:22px 13px; border-top:none; border-right:1px solid var(--line);
+      box-shadow:10px 0 30px -30px rgba(20,30,40,.55);
+    }
+    .tab{
+      flex:none; width:100%; max-width:none; gap:6px; padding:11px 0;
+      border-radius:13px;
+    }
+    .tab .tib{ font-size:22px }
+    .tab .tlb{ font-size:12px; letter-spacing:.6px }
+    .tab:hover{ background:var(--accent-soft); color:var(--accent-ink) }
+    .tab.on{ background:var(--accent-soft) }
+
+    header .bar{ max-width:1040px; padding:14px 28px }
+    main{ max-width:1000px; padding:38px 28px 24px }
+    #quizView, #doneView{ max-width:900px; margin-left:auto; margin-right:auto }
+    .card{ padding:38px 42px 32px; min-height:0; border-radius:22px }
+    .qtext{ font-size:21px; line-height:1.75 }
+    .opt{ padding:16px 18px }
+    footer{ max-width:1000px; margin:0 auto; padding:12px 28px 42px; font-size:12px }
+    .gear{ cursor:pointer }
+    button, .opt, .tab, .thcard, .anwrow, details.acc > summary{ cursor:pointer }
+    .opt:hover{ border-color:var(--accent-line2); background:#fff }
+    .navbtn:hover{ border-color:var(--accent-line2); color:var(--accent-ink) }
+
+    /* 独立页：更宽 + 双列 */
+    .pagewrap{ max-width:1040px; padding:26px 28px 44px }
+
+    #viewStats .pagewrap{
+      display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;
+    }
+    #viewStats .pagewrap > .pagehd{ grid-column:1 / -1; margin-bottom:2px }
+    #viewStats .ancard{ margin-bottom:0; height:100% }
+    #viewStats .ancard.wide{ grid-column:1 / -1; height:auto }
+    #viewStats #anWrong{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+
+    #viewCheck .pagewrap{
+      display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;
+    }
+    #viewCheck .pagewrap > .pagehd,
+    #viewCheck .ckhero,
+    #viewCheck .ckgrid{ grid-column:1 / -1 }
+    #viewCheck .ckcard{ margin-bottom:0; height:100% }
+
+    #viewSet .pagewrap{ max-width:900px }
+    #viewSet .accbd{ padding-bottom:14px }
+    #viewSet .themegrid{ grid-template-columns:repeat(4, 1fr) }
+    #viewStats .anheat{ grid-template-columns:repeat(24, 1fr) }
+  }
   .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px }
   .pagehd h3{ font-size:19px; font-weight:800; letter-spacing:.3px; margin:0 }
   .pagehd .cnt{ font-size:12px; color:var(--muted) }
@@ -1002,12 +1059,12 @@
       <div class="anweak" id="anWeak"></div>
     </div>
 
-    <div class="ancard">
+    <div class="ancard wide">
       <div class="anttl">错得最多的题 <small>按答错次数排，点一下直接重做</small></div>
       <div class="anweak" id="anWrong"></div>
     </div>
 
-    <div class="ancard">
+    <div class="ancard wide">
       <div class="anttl">全题库热力图 <small id="anHeatSub">颜色越深掌握越好</small></div>
       <div class="anheat" id="anHeat"></div>
       <div class="anhtip">点任意格子可以直接跳到那道题。</div>
@@ -1078,7 +1135,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.1 · 有下载页</small></span>
+        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.2 · 有下载页</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -3732,7 +3789,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "2.1";
+const APP_VER = "2.2";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 
 function bankLabelNow(){
