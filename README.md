@@ -20,13 +20,13 @@
 
 ```
 index.html       # 全部功能，单文件（HTML + CSS + JS 内联）
-beiba-v2.0.apk   # 安卓安装包（WebView 壳，同签名覆盖安装不丢进度）
+beiba-v2.1.apk   # 安卓安装包（WebView 壳，同签名覆盖安装不丢进度）
 README.md
 ```
 
 ## 安卓安装包
 
-`beiba-v2.0.apk`：包名 `com.lubaiye.gjg`，versionCode 11，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
+`beiba-v2.1.apk`：包名 `com.lubaiye.gjg`，versionCode 12，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
 
 ## 数据存储
 

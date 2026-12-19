@@ -604,6 +604,24 @@
     margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
     font-size:11.5px; color:var(--muted);
   }
+
+  /* 意见与反馈 */
+  .fbarea{
+    width:100%; min-height:104px; resize:vertical; display:block;
+    border:1px solid var(--line); border-radius:12px; background:#fdfcf9;
+    padding:11px 12px; font:inherit; font-size:12.5px; line-height:1.6; color:var(--ink);
+    outline:none; box-sizing:border-box;
+  }
+  .fbarea:focus{ border-color:var(--accent-line2); background:#fff }
+  .fbarea::placeholder{ color:#b3aca1 }
+  .fbrow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px }
+  .fbcnt{ margin-left:auto; font-size:11px; color:#a9a298; font-variant-numeric:tabular-nums }
+  .mini-main{
+    color:#fff; background:var(--accent); border-color:var(--accent);
+  }
+  .mini-main:hover{ background:var(--accent-2); border-color:var(--accent-2) }
+  .fbtip{ margin-top:10px; font-size:11px; line-height:1.65; color:#a9a298 }
+  .fbtip.ok{ color:var(--good) }
   input[type=color]{
     width:27px; height:27px; border:1px solid var(--line); border-radius:9px;
     background:#fff; padding:2px; cursor:pointer;
@@ -1060,7 +1078,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.0 · 有下载页</small></span>
+        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.1 · 有下载页</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1129,6 +1147,24 @@
           <span class="slnum" id="bgOpTxt">35%</span>
         </div>
         <div class="bgprev" id="bgPrev">还没有选背景图，默认是浅米色渐变</div>
+      </div>
+    </details>
+
+    <details class="acc" id="accFb">
+      <summary>
+        <span class="accico">💬</span>
+        <span class="accmain"><b>意见与反馈</b><small id="accFbSub">想加什么、哪里别扭，都可以说</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <textarea class="fbarea" id="fbText" maxlength="800" placeholder="比如：想加错题本导出；签到想有提醒；第 3 章的题目答案好像有问题……"></textarea>
+        <div class="fbrow">
+          <button class="mini mini-main" id="fbCopy" type="button">复制反馈内容</button>
+          <button class="mini" id="fbIssue" type="button">去 GitHub 提 Issue</button>
+          <button class="mini" id="fbClear" type="button">清空</button>
+          <span class="fbcnt" id="fbCnt">0 / 800</span>
+        </div>
+        <div class="fbtip" id="fbTip">复制出来的内容会带上版本号、当前题库和题目数，方便我定位问题。反馈只存在你这台设备上，点复制或提 Issue 才发出去。</div>
       </div>
     </details>
 
@@ -3692,6 +3728,108 @@ function jumpToQuestion(i){
   });
 })();
 
+/* ==================================================================
+   意见与反馈
+   ================================================================== */
+const FBKEY = "gjg_fb_v1";
+const APP_VER = "2.1";
+const REPO_URL = "https://github.com/lubaiye/beiba";
+
+function bankLabelNow(){
+  return (BANK_META && BANK_META.id !== "builtin") ? BANK_META.label : "内置题库";
+}
+
+function fbPayload(){
+  const el = document.getElementById("fbText");
+  const txt = (el ? el.value : "").trim() || "（还没写内容）";
+  const plat = /Android/i.test(navigator.userAgent) ? "安卓" : (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone/iPad" : "电脑浏览器");
+  return "【背吧反馈】\n" + txt + "\n\n——\n"
+    + "版本 " + APP_VER + "｜题库「" + bankLabelNow() + "」" + (BANK ? BANK.length : 0) + " 题"
+    + "｜已通过 " + passedCount() + " / " + (BANK ? BANK.length : 0)
+    + "｜" + plat;
+}
+
+function fbTip(msg, ok){
+  const el = document.getElementById("fbTip");
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.toggle("ok", !!ok);
+  clearTimeout(fbTip._t);
+  fbTip._t = setTimeout(() => {
+    el.textContent = "复制出来的内容会带上版本号、当前题库和题目数，方便我定位问题。反馈只存在你这台设备上，点复制或提 Issue 才发出去。";
+    el.classList.remove("ok");
+  }, 3200);
+}
+
+async function copyText(t){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(t);
+      return true;
+    }
+  }catch(e){}
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+
+function initFeedback(){
+  const box = document.getElementById("fbText");
+  const cnt = document.getElementById("fbCnt");
+  if(!box) return;
+
+  try{
+    const d = localStorage.getItem(FBKEY);
+    if(d) box.value = d;
+  }catch(e){}
+  const sync = () => { if(cnt) cnt.textContent = box.value.length + " / 800"; };
+  sync();
+
+  box.addEventListener("input", () => {
+    sync();
+    try{ localStorage.setItem(FBKEY, box.value); }catch(e){}
+  });
+
+  document.getElementById("fbCopy").addEventListener("click", async () => {
+    const text = fbPayload();
+    const ok = await copyText(text);
+    if(ok){
+      fbTip("已复制，粘到微信 / 邮件 / Issue 里发给我就行。", true);
+      return;
+    }
+    /* 复制被系统拦下：退一步把内容放进输入框并全选，用户长按复制 */
+    try{
+      box.value = text;
+      box.focus();
+      box.select();
+      sync();
+    }catch(e){}
+    fbTip("这台设备不让自动复制，反馈内容已放进上面的框并选中，长按「复制」就行。");
+  });
+
+  document.getElementById("fbIssue").addEventListener("click", () => {
+    const body = fbPayload();
+    const url = REPO_URL + "/issues/new?title=" + encodeURIComponent("反馈：" + (box.value.trim().slice(0, 30) || "使用建议"))
+      + "&body=" + encodeURIComponent(body);
+    try{ window.open(url, "_blank"); }catch(e){ location.href = url; }
+    fbTip("已在浏览器里打开 GitHub 提 Issue 页面，提交前可以先改改标题。", true);
+  });
+
+  document.getElementById("fbClear").addEventListener("click", () => {
+    box.value = "";
+    sync();
+    try{ localStorage.removeItem(FBKEY); }catch(e){}
+    fbTip("已经清空了。", true);
+  });
+}
+
 /* ---------- 启动 ---------- */
 elTotal.textContent = N;
 loadCK();
@@ -3699,6 +3837,7 @@ loadDaily();
 if(BANK_META && BANK_META.id !== "builtin") regUpsert(BANK_META);   // 老版本导入的题库补进清单
 initAppearance();
 initUser();
+initFeedback();
 /* 注册 service worker（离线可用 / 安卓可安装）；失败不影响刷题 */
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => {
