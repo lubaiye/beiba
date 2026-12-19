@@ -23,7 +23,7 @@
     --bg-glow1:#e9efe9; --bg-glow2:#f3ecdf;
     --gold:#b98a1e;
     --bad:#c0392b; --bad-soft:#fdecea; --good:#1f7a63; --good-soft:#e9f6f1;
-    --shadow:0 10px 30px rgba(27,36,48,.07), 0 2px 8px rgba(27,36,48,.04);
+    --shadow:0 18px 44px rgba(27,36,48,.075), 0 3px 10px rgba(27,36,48,.04);
     --bg-op:.35;
   }
   html,body{height:100%}
@@ -74,7 +74,8 @@
   .acts{display:flex; align-items:center; gap:8px}
   .stat{
     display:flex; align-items:baseline; gap:6px;
-    padding:6px 12px; border-radius:10px; background:#fbfaf7; border:1px solid var(--line);
+    padding:6px 12px; border-radius:11px; background:#fbfaf7; border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(27,36,48,.03);
   }
   .stat .k{font-size:11px; color:var(--muted); letter-spacing:.4px}
   .stat .v{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums}
@@ -92,10 +93,19 @@
   /* ===== 主体 ===== */
   main{max-width:920px; margin:0 auto; padding:34px 22px 20px}
   .card{
-    background:#fff; border:1px solid var(--line); border-radius:20px;
+    background:#fff; border:1px solid var(--line); border-radius:22px;
     box-shadow:var(--shadow); padding:32px 34px 28px; min-height:340px;
-    display:flex; flex-direction:column;
+    display:flex; flex-direction:column; position:relative; overflow:hidden;
   }
+  .card::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:1px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.9) 22%, rgba(255,255,255,.9) 78%, transparent);
+  }
+  .card::after{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:22px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .qmeta, .qtext, .options, .feedback, .navrow{ position:relative; z-index:1 }
   .qmeta{display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap}
   .chip{
     font-size:11.5px; letter-spacing:.4px; color:var(--accent); font-weight:600;
@@ -112,20 +122,23 @@
   .options{display:flex; flex-direction:column; gap:10px}
   .opt{
     display:flex; align-items:flex-start; gap:12px; text-align:left;
-    background:#fff; border:1px solid var(--line); border-radius:13px;
+    background:#fff; border:1px solid var(--line); border-radius:14px;
     padding:13px 16px; font:inherit; font-size:15.5px; line-height:1.6; color:var(--ink);
-    cursor:pointer; transition:.15s ease; width:100%;
+    cursor:pointer; transition:border-color .15s ease, background .15s ease, box-shadow .18s ease, transform .15s ease; width:100%;
+    box-shadow:0 1px 2px rgba(27,36,48,.025);
   }
   .opt .ltr{
-    flex:none; width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    flex:none; width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
     font-size:13px;font-weight:800; background:#f4f1ea; color:#8d8577; transition:.15s; margin-top:1px;
   }
-  .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fbfefc; transform:translateY(-1px)}
+  .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fcfefd; transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28)}
+  .opt:hover:not(:disabled) .ltr{ background:var(--accent-soft); color:var(--accent) }
+  .opt:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 6px -2px rgba(31,111,92,.2) }
   .opt:disabled{cursor:default}
   .opt:focus{outline:none}
   .opt:focus-visible{outline:2px solid var(--accent-line2); outline-offset:2px}
   /* 刚渲染的瞬间不受鼠标位置影响，避免同一条选项时白时绿 */
-  .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink)}
+  .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink); box-shadow:0 1px 2px rgba(27,36,48,.025)}
   .options.nohover .opt:hover:not(:disabled) .ltr{background:#f4f1ea; color:#8d8577}
   .opt.correct{border-color:var(--accent-line2); background:var(--good-soft)}
   .opt.correct .ltr{background:var(--good); color:#fff}
@@ -167,7 +180,16 @@
   footer{
     max-width:920px; margin:0 auto; padding:6px 22px 34px;
     font-size:12.5px; color:var(--muted); line-height:1.9;
+    position:relative;
   }
+  footer.off{ display:none }
+  .foot-x{
+    position:absolute; top:0; right:12px; width:26px; height:26px; padding:0;
+    display:grid; place-items:center; border-radius:9px; cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:#a9a298;
+    font-size:12px; line-height:1; transition:.16s;
+  }
+  .foot-x:hover{ color:var(--bad); border-color:#f0c4bd; background:#fff8f7; transform:rotate(90deg) }
   .foot-mob{display:none}
   kbd{
     font-family:inherit;font-size:11px;background:#fff;border:1px solid var(--line);
@@ -327,10 +349,10 @@
     border:none; background:transparent; cursor:pointer; font:inherit;
     color:var(--muted); padding:5px 0 3px; border-radius:11px; transition:.16s;
   }
-  .tab .tib{ font-size:17px; line-height:1; filter:grayscale(1) opacity(.6); transition:.16s }
-  .tab .tlb{ font-size:11.5px; letter-spacing:.5px }
-  .tab.on{ color:var(--accent) }
-  .tab.on .tib{ filter:none; transform:translateY(-1px) }
+  .tab .tib{ font-size:17px; line-height:1; filter:grayscale(1) opacity(.6); transition:.18s; display:block }
+  .tab .tlb{ font-size:11.5px; letter-spacing:.5px; transition:.16s }
+  .tab.on{ color:var(--accent); background:linear-gradient(180deg, rgba(31,111,92,.09), rgba(31,111,92,.04)) }
+  .tab.on .tib{ filter:none; transform:translateY(-1px) scale(1.06) }
   .tab.on .tlb{ font-weight:700 }
   .tab:active{ background:var(--accent-soft) }
 
@@ -864,6 +886,17 @@
     .favacts .mini{flex:1; text-align:center; padding:8px}
     .promptbox{max-height:160px; font-size:11.5px}
   }
+
+  /* ===== 观感细节：滚动条 / 选中色 / 平滑滚动 ===== */
+  html{ scroll-behavior:smooth }
+  ::selection{ background:var(--accent-soft); color:var(--accent-ink) }
+  *::-webkit-scrollbar{ width:10px; height:10px }
+  *::-webkit-scrollbar-track{ background:transparent }
+  *::-webkit-scrollbar-thumb{
+    background:rgba(27,36,48,.16); border-radius:999px;
+    border:3px solid transparent; background-clip:content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover{ background:rgba(27,36,48,.3); background-clip:content-box }
 </style>
 </head>
 <body>
@@ -927,7 +960,8 @@
   </section>
 </main>
 
-<footer>
+<footer id="appFoot">
+  <button class="foot-x" id="footX" type="button" title="关闭这段操作提示" aria-label="关闭操作提示">✕</button>
   <div class="foot-desk">
     操作：点击选项即可作答，也可用键盘 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 或 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 选择。
     翻题：<b>向左滑动</b>（或按 <kbd>→</kbd>）下一题，<b>向右滑动</b>（或按 <kbd>←</kbd>）上一题；翻过去没作答的题不会丢，稍后还会出现。
@@ -1145,7 +1179,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.4 · 电脑版 v2.4</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.4 · 电脑版 v3.0</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1154,10 +1188,10 @@
              href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
              rel="noopener">安卓安装包（走下载页）</a>
           <a class="dlbtn" id="exeDl"
-             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cqu3bPctSoZERRxFHXAc3YV1nke"
-             rel="noopener">电脑版 .exe（Windows）</a>
+             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lss8bNQUQoAWKjxvbjpcPxQun5d"
+             rel="noopener">电脑版 .exe（Windows · v3.0）</a>
         </div>
-        <div class="settip" style="margin-top:8px">下载页里永远是最新安卓包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版是单个 exe，双击即用、不用安装；第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
+        <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.0 是原生桌面程序，启动即全屏、左下角有退出按钮；单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
       </div>
     </details>
 
@@ -1241,6 +1275,11 @@
         </div>
       </div>
     </details>
+
+    <div class="setrow" style="margin-top:14px">
+      <button class="mini" id="btnFootBack" type="button">重新显示操作提示</button>
+      <span class="settip">题目下面那段「点选项作答 · 左滑下一题…」被关掉后，点这里恢复。</span>
+    </div>
 
     <div class="setrow" style="margin-top:14px">
       <button class="mini" id="btnReset2" type="button">重置当前题库进度</button>
@@ -3806,7 +3845,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "2.4";
+const APP_VER = "2.5";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
@@ -3918,6 +3957,40 @@ function initFeedback(){
   });
 }
 
+/* ---------- 底部操作提示：可关闭、可恢复 ---------- */
+const FOOTKEY = "gjg_footoff_v1";
+
+function setFootHidden(hide){
+  const f = document.getElementById("appFoot");
+  if(!f) return;
+  f.classList.toggle("off", !!hide);
+  const back = document.getElementById("btnFootBack");
+  if(back) back.style.display = hide ? "" : "none";
+  try{ localStorage.setItem(FOOTKEY, hide ? "1" : "0"); }catch(e){}
+}
+
+function initFoot(){
+  let off = false;
+  try{ off = localStorage.getItem(FOOTKEY) === "1"; }catch(e){}
+  setFootHidden(off);
+  /* 设置页会被重渲染，所以用事件委托，别直接绑在按钮上 */
+  document.addEventListener("click", ev => {
+    const t = ev.target;
+    if(!t || !t.closest) return;
+    if(t.closest("#footX")){
+      ev.preventDefault(); ev.stopPropagation();
+      setFootHidden(true);
+      return;
+    }
+    if(t.closest("#btnFootBack")){
+      ev.preventDefault();
+      setFootHidden(false);
+      /* 设置页里 footer 本来是隐藏的，恢复后顺手切回背吧页，让提示立刻看得见 */
+      if(typeof showTab === "function") showTab("quiz");
+    }
+  });
+}
+
 /* ---------- 启动 ---------- */
 elTotal.textContent = N;
 loadCK();
@@ -3926,6 +3999,7 @@ if(BANK_META && BANK_META.id !== "builtin") regUpsert(BANK_META);   // 老版本
 initAppearance();
 initUser();
 initFeedback();
+initFoot();
 /* 注册 service worker（离线可用 / 安卓可安装）；失败不影响刷题 */
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => {
