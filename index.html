@@ -1,0 +1,3716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6f5c">
+<title>背吧</title>
+<meta name="description" content="背吧 · 钢结构设计原理题库，答对若干次即通关归档，支持导入自己的题库。">
+<link rel="icon" type="image/png" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P5g4bhdr1opzL5x5YkJclBgUn9c">
+<link rel="manifest" href="./manifest.json">
+<link rel="serviceworker" href="./sw.js">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="背吧">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#1b2430; --muted:#6b7684; --line:#e7e3da; --bg:#f6f4ef;
+    --accent:#1f6f5c; --accent-2:#2f8f76; --accent-soft:#e8f3ee;
+    --accent-line:#cfe6dc; --accent-line2:#bfd8ce; --accent-ink:#264a41;
+    --bg-glow1:#e9efe9; --bg-glow2:#f3ecdf;
+    --gold:#b98a1e;
+    --bad:#c0392b; --bad-soft:#fdecea; --good:#1f7a63; --good-soft:#e9f6f1;
+    --shadow:0 10px 30px rgba(27,36,48,.07), 0 2px 8px rgba(27,36,48,.04);
+    --bg-op:.35;
+  }
+  html,body{height:100%}
+  /* 自定义背景层：图片 + 可调透明度，铺在页面底部 */
+  #bgLayer{
+    position:fixed; inset:0; z-index:0; pointer-events:none; display:none;
+    background-position:center center; background-size:cover; background-repeat:no-repeat;
+    opacity:var(--bg-op); transition:opacity .2s ease;
+  }
+  main, footer{ position:relative; z-index:1 }
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, var(--bg-glow1) 0%, transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, var(--bg-glow2) 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); min-height:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 顶栏：总题数 / 已通过 ===== */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(255,255,255,.86); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{
+    max-width:920px; margin:0 auto; padding:12px 22px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+  .gear{
+    width:32px; height:32px; padding:0; flex:none; display:grid; place-items:center;
+    border:1px solid var(--line); background:#fff; border-radius:9px; cursor:pointer; color:#7c8794;
+    transition:.16s;
+  }
+  .gear svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+  .gear:hover{ color:var(--accent); border-color:var(--accent-line2); background:#fbfefc; transform:rotate(18deg) }
+  .brand .mark{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;
+    letter-spacing:-.5px;
+  }
+  .brand b{font-size:15px; font-weight:700; letter-spacing:.3px}
+  .brand small{display:block; font-size:11px; color:var(--muted); font-weight:400; letter-spacing:.5px; margin-top:-1px}
+  .stats{display:flex; align-items:center; gap:10px}
+  .acts{display:flex; align-items:center; gap:8px}
+  .stat{
+    display:flex; align-items:baseline; gap:6px;
+    padding:6px 12px; border-radius:10px; background:#fbfaf7; border:1px solid var(--line);
+  }
+  .stat .k{font-size:11px; color:var(--muted); letter-spacing:.4px}
+  .stat .v{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums}
+  .stat.pass{background:var(--accent-soft); border-color:var(--accent-line)}
+  .stat.pass .v{color:var(--accent)}
+  .btn-ghost{
+    border:1px solid var(--line); background:#fff; color:var(--muted);
+    font:inherit; font-size:12px; padding:7px 12px; border-radius:10px; cursor:pointer;
+    transition:.16s;
+  }
+  .btn-ghost:hover{color:var(--ink); border-color:#cfc9bd}
+  .progressline{height:3px; background:#eeeae1}
+  .progressline > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent-2),#b98a1e); transition:width .5s ease}
+
+  /* ===== 主体 ===== */
+  main{max-width:920px; margin:0 auto; padding:34px 22px 20px}
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:32px 34px 28px; min-height:340px;
+    display:flex; flex-direction:column;
+  }
+  .qmeta{display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap}
+  .chip{
+    font-size:11.5px; letter-spacing:.4px; color:var(--accent); font-weight:600;
+    background:var(--accent-soft); border:1px solid var(--accent-line); padding:4px 10px; border-radius:999px;
+  }
+  .dots{display:flex; align-items:center; gap:5px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#e4e0d7;display:block;transition:.2s}
+  .dots i.on{background:var(--accent)}
+  .dots span{font-size:11px;color:var(--muted);margin-left:4px}
+  .qtext{
+    font-size:20px; line-height:1.72; font-weight:500; letter-spacing:.2px;
+    margin-bottom:24px; text-wrap:pretty;
+  }
+  .options{display:flex; flex-direction:column; gap:10px}
+  .opt{
+    display:flex; align-items:flex-start; gap:12px; text-align:left;
+    background:#fff; border:1px solid var(--line); border-radius:13px;
+    padding:13px 16px; font:inherit; font-size:15.5px; line-height:1.6; color:var(--ink);
+    cursor:pointer; transition:.15s ease; width:100%;
+  }
+  .opt .ltr{
+    flex:none; width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:13px;font-weight:800; background:#f4f1ea; color:#8d8577; transition:.15s; margin-top:1px;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fbfefc; transform:translateY(-1px)}
+  .opt:disabled{cursor:default}
+  .opt:focus{outline:none}
+  .opt:focus-visible{outline:2px solid var(--accent-line2); outline-offset:2px}
+  /* 刚渲染的瞬间不受鼠标位置影响，避免同一条选项时白时绿 */
+  .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink)}
+  .options.nohover .opt:hover:not(:disabled) .ltr{background:#f4f1ea; color:#8d8577}
+  .opt.correct{border-color:var(--accent-line2); background:var(--good-soft)}
+  .opt.correct .ltr{background:var(--good); color:#fff}
+  .opt.wrong{border-color:#f0b8b1; background:var(--bad-soft)}
+  .opt.wrong .ltr{background:var(--bad); color:#fff}
+  .opt.dim{background:#fcfbf8; border-color:#eeebe3; color:#949ba6; opacity:1}
+  .opt.dim .ltr{background:#f4f1ea; color:#ada69a}
+
+  .feedback{
+    margin-top:20px; min-height:26px; display:flex; align-items:center; gap:10px;
+    font-size:14px; flex-wrap:wrap;
+  }
+  .feedback:empty{ display:none; min-height:0; margin:0 }
+  .fb-title{font-weight:700}
+  .fb-title.ok{color:var(--good)}
+  .fb-title.no{color:var(--bad)}
+  .fb-body{color:#44505e; line-height:1.6}
+  .continue{
+    margin-left:auto; border:none; background:var(--ink); color:#fff; font:inherit;
+    font-size:13px; padding:8px 16px; border-radius:10px; cursor:pointer;
+  }
+
+  /* ===== 完成页 ===== */
+  #doneView{display:none}
+  .done-emoji{font-size:44px; line-height:1; margin-bottom:14px}
+  h2{font-size:24px; margin-bottom:10px; letter-spacing:.3px}
+  .done-sub{color:var(--muted); font-size:14.5px; line-height:1.8; margin-bottom:22px}
+  .done-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px}
+  .done-cell{background:#fbfaf7; border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+  .done-cell .k{font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+  .done-cell .v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .btn-primary{
+    border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;
+    font:inherit; font-weight:600; font-size:15px; padding:13px 26px; border-radius:12px;
+    cursor:pointer; box-shadow:0 6px 18px rgba(31,111,92,.25); align-self:flex-start;
+  }
+  .btn-primary:hover{filter:brightness(1.05)}
+
+  footer{
+    max-width:920px; margin:0 auto; padding:6px 22px 34px;
+    font-size:12.5px; color:var(--muted); line-height:1.9;
+  }
+  .foot-mob{display:none}
+  kbd{
+    font-family:inherit;font-size:11px;background:#fff;border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#5a6472;
+  }
+  /* ===== 滑动翻题 ===== */
+  .card{ touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+  .card.anim-next{ animation: slideInRight .28s cubic-bezier(.22,.61,.36,1) }
+  .card.anim-prev{ animation: slideInLeft .28s cubic-bezier(.22,.61,.36,1) }
+  @keyframes slideInRight{ from{ opacity:0; transform:translateX(46px) } to{ opacity:1; transform:none } }
+  @keyframes slideInLeft{ from{ opacity:0; transform:translateX(-46px) } to{ opacity:1; transform:none } }
+  .card.swiping{ animation:none !important; transition:transform .12s ease-out }
+
+  .navrow{
+    margin-top:18px; padding-top:14px; border-top:1px dashed var(--line);
+    display:flex; align-items:center; gap:10px;
+  }
+  .navbtn{
+    border:1px solid var(--line); background:#fff; color:#5a6472; font:inherit;
+    font-size:13px; padding:8px 14px; border-radius:10px; cursor:pointer; transition:.15s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .navbtn:hover:not(:disabled){ border-color:var(--accent-line2); color:var(--accent); background:#fbfefc }
+  .navbtn:disabled{ opacity:.4; cursor:default }
+  .navhint{ margin:0 auto; font-size:11.5px; color:#a49c8d; letter-spacing:.4px; text-align:center }
+  /* ===== 整体复习 ===== */
+  .navexit{ display:none }
+  #quizView.reviewmode .navexit{ display:flex; align-items:center; justify-content:center; margin:0 auto }
+  #quizView.reviewmode .navhint{ display:none }
+  #quizView.reviewmode .dots{ flex-wrap:wrap; row-gap:2px }
+  .revlabel{
+    font-size:11.5px; font-weight:700; letter-spacing:.4px; color:var(--accent);
+    background:#e9f6f1; border:1px solid var(--accent-line); border-radius:999px; padding:3px 10px;
+  }
+  .done-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }  .btn-second{
+    border:1px solid var(--line); background:#fff; color:#3d4753; font:inherit;
+    font-weight:600; font-size:15px; padding:12px 24px; border-radius:12px; cursor:pointer; transition:.15s;
+  }
+  .btn-second:hover{ border-color:var(--accent-line2); color:var(--accent); background:#fbfefc }
+
+  /* ===== 复习结束小结 ===== */
+  .rvgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px }
+  .rvgrid .cell{ background:#fbfaf7; border:1px solid var(--line); border-radius:12px; padding:11px 13px }
+  .rvgrid .cell .k{ font-size:11.5px; color:var(--muted); letter-spacing:.3px }
+  .rvgrid .cell .v{ font-size:20px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums }
+  .rvgrid .cell.bad .v{ color:#c0483c }
+  .rvwrong{ margin-bottom:16px }
+  .rvwrong .rt{ font-size:12.5px; color:var(--muted); margin-bottom:9px }
+  .rvwrong .ri{
+    border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:8px;
+    font-size:13.5px; line-height:1.6; color:var(--ink);
+  }
+  .rvwrong .ri .ch{ font-size:11px; color:var(--muted); margin-right:6px }
+  .rvwrong .ri .an{ color:var(--accent); font-weight:600 }
+  .rvacts{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+  .rvacts .btn-primary{ padding:11px 20px; font-size:14px }
+
+  /* ===== 设置 ===== */
+  .setbd{ padding:14px 16px 20px }
+
+  /* 用户头像 + 昵称 */
+  .profile{
+    display:flex; align-items:center; gap:12px; margin-bottom:12px;
+    border:1px solid var(--line); border-radius:13px; padding:12px 14px; background:#fffdfa;
+  }
+  .pava{
+    width:46px; height:46px; flex:none; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;
+    font-size:17px; font-weight:800; display:grid; place-items:center; overflow:hidden;
+    background-size:cover; background-position:center; padding:0;
+  }
+  .pmain{ flex:1; min-width:0 }
+  .pname{
+    width:100%; font:inherit; font-size:15.5px; font-weight:700; color:var(--ink);
+    border:none; border-bottom:1px dashed transparent; background:transparent; padding:2px 0;
+  }
+  .pname:focus{ outline:none; border-bottom-color:var(--accent-line2) }
+  .pname::placeholder{ color:#b6b0a6; font-weight:500 }
+  .ptip{ font-size:11.5px; color:var(--muted); margin-top:3px }
+  .brand{ cursor:pointer }
+  .brand:focus-visible{ outline:2px solid var(--accent-line2); outline-offset:4px; border-radius:10px }
+  .mark.avatar{ background-size:cover; background-position:center; color:transparent; border-radius:50% }
+
+  /* 首次使用引导 */
+  .hellosheet{ max-width:390px }
+  .hellobd{ padding:22px 20px 18px }
+  .hellotop{ display:flex; align-items:center; gap:13px; margin-bottom:18px }
+  .hpava{
+    width:58px; height:58px; flex:none; border-radius:50%; border:none; cursor:pointer;
+    background:#141414; color:#e9e6df; font-size:21px; font-weight:800;
+    display:grid; place-items:center; background-size:cover; background-position:center; padding:0;
+  }
+  .hmain b{ display:block; font-size:16.5px; font-weight:800; color:var(--ink); letter-spacing:.2px }
+  .hsub{ font-size:12px; color:var(--muted); line-height:1.6; margin-top:4px }
+  .hlabel{ display:block; font-size:11.5px; color:var(--muted); letter-spacing:.6px; margin:14px 0 7px }
+  .hinput{
+    width:100%; box-sizing:border-box; font:inherit; font-size:15.5px; color:var(--ink);
+    border:1px solid var(--line); border-radius:11px; background:#fffdfa; padding:11px 13px;
+  }
+  .hinput:focus{ outline:none; border-color:var(--accent-line2) }
+  .hinput::placeholder{ color:#b6b0a6 }
+  .hpick{
+    width:100%; font:inherit; font-size:13.5px; color:var(--muted); cursor:pointer;
+    border:1px dashed var(--line); border-radius:11px; background:#fffdfa; padding:11px 13px;
+  }
+  .hpick:hover{ color:var(--ink); border-color:#cfc9bd }
+  .hgo{
+    width:100%; margin-top:20px; font:inherit; font-size:15px; font-weight:700; cursor:pointer;
+    border:none; border-radius:12px; padding:13px; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .hskip{
+    width:100%; margin-top:9px; font:inherit; font-size:13.5px; cursor:pointer;
+    border:none; background:transparent; color:var(--muted); padding:9px;
+  }
+  .hskip:hover{ color:var(--ink) }
+  .hnote{ font-size:11.5px; color:#9b968c; line-height:1.65; margin-top:6px; text-align:center }
+
+  /* 每次进入：选题库 */
+  .banksheet{ max-width:420px }
+  .bklist{ display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; margin-bottom:12px }
+  .bkrow{
+    display:flex; align-items:stretch; gap:8px;
+    border:1px solid var(--line); border-radius:12px; background:#fffdfa; padding:10px 12px;
+  }
+  .bkrow.on{ border-color:var(--accent-line2); background:var(--accent-soft) }
+  .bkmain{
+    flex:1; min-width:0; text-align:left; border:none; background:transparent; cursor:pointer;
+    font:inherit; padding:0; color:var(--ink);
+  }
+  .bkmain b{ display:block; font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .bkmain span{ display:block; font-size:11.5px; color:var(--muted); margin-top:3px }
+  .bkdef{
+    flex:none; align-self:center; font:inherit; font-size:11.5px; cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:var(--muted);
+    border-radius:8px; padding:5px 9px; white-space:nowrap;
+  }
+  .bkdef.on{ border-color:var(--accent-line); background:var(--accent-soft); color:var(--accent); font-weight:700 }
+  .bkgo{
+    width:100%; font:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
+    border:none; border-radius:12px; padding:12px; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .bktip{ font-size:11.5px; color:#9b968c; line-height:1.65; margin-top:9px }
+
+  /* ===== 底部三栏 ===== */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    display:flex; justify-content:center; gap:6px;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92); backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    box-shadow:0 -8px 24px -20px rgba(20,30,40,.4);
+  }
+  .tab{
+    flex:1; max-width:170px; display:flex; flex-direction:column; align-items:center; gap:2px;
+    border:none; background:transparent; cursor:pointer; font:inherit;
+    color:var(--muted); padding:5px 0 3px; border-radius:11px; transition:.16s;
+  }
+  .tab .tib{ font-size:17px; line-height:1; filter:grayscale(1) opacity(.6); transition:.16s }
+  .tab .tlb{ font-size:11.5px; letter-spacing:.5px }
+  .tab.on{ color:var(--accent) }
+  .tab.on .tib{ filter:none; transform:translateY(-1px) }
+  .tab.on .tlb{ font-weight:700 }
+  .tab:active{ background:var(--accent-soft) }
+
+  /* ===== 独立页面（签到 / 设置） ===== */
+  .page{ display:none; position:relative; z-index:1 }
+  .pagewrap{ max-width:820px; margin:0 auto; padding:20px 18px 26px }
+@media (max-width:560px){ .pagewrap{ padding:16px 14px 30px } }
+  .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px }
+  .pagehd h3{ font-size:19px; font-weight:800; letter-spacing:.3px; margin:0 }
+  .pagehd .cnt{ font-size:12px; color:var(--muted) }
+
+  /* 签到 */
+  .ckhero{
+    display:flex; align-items:center; gap:14px; margin-bottom:14px;
+    border:1px solid var(--line); border-radius:16px; padding:18px 18px;
+    background:linear-gradient(135deg,#ffffff,#fbfdfb);
+    box-shadow:var(--shadow);
+  }
+  .ckhero-l{ flex:1; min-width:0 }
+  .ckst{ font-size:16.5px; font-weight:800; color:var(--ink) }
+  .cksub{ font-size:12px; color:var(--muted); line-height:1.65; margin-top:5px }
+  .ckbtn{
+    flex:none; font:inherit; font-size:14.5px; font-weight:800; letter-spacing:2px; cursor:pointer;
+    border:none; border-radius:14px; padding:13px 20px; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 22px -14px var(--accent);
+  }
+  .ckbtn:disabled{ background:#dfdbd2; color:#8d887e; box-shadow:none; cursor:default; letter-spacing:1px }
+  .ckgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px }
+  .ckcell{
+    border:1px solid var(--line); border-radius:13px; background:#fffdfa; padding:12px 13px;
+  }
+  .ckcell .k{ font-size:11.5px; color:var(--muted); letter-spacing:.4px }
+  .ckcell .v{ font-size:21px; font-weight:800; color:var(--ink); margin-top:3px; font-variant-numeric:tabular-nums }
+  .ckcell .v small{ font-size:11.5px; font-weight:500; color:var(--muted); margin-left:3px }
+  .ckcard{
+    border:1px solid var(--line); border-radius:16px; background:#fff; padding:15px 16px 16px;
+    margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .ckttl{ font-size:11.5px; letter-spacing:.6px; color:var(--muted); margin-bottom:11px; display:flex; align-items:center }
+  .ckedit{
+    margin-left:auto; font-size:11px; letter-spacing:0; color:var(--accent);
+    border:1px solid var(--accent-line2); border-radius:999px; padding:3px 10px; cursor:pointer;
+    background:var(--accent-soft, #f1f6f3); font-weight:600;
+  }
+  .dnum{
+    width:120px; padding:8px 10px; font-size:13.5px; font-family:inherit; color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; background:#fff; outline:none;
+  }
+  .dnum:focus{ border-color:var(--accent-line2) }
+  .dlbtn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:10px 16px; border-radius:11px; text-decoration:none;
+    font-size:13.5px; font-weight:600; color:#fff; letter-spacing:.3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 4px 12px rgba(0,0,0,.10);
+  }
+  .dlbtn:active{ transform:translateY(1px) }
+  .syncbox{
+    width:100%; box-sizing:border-box; min-height:84px; margin-top:11px; padding:10px 12px;
+    font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; font-size:11.5px; line-height:1.5;
+    color:#5f5a50; background:#faf8f3; border:1px solid var(--line); border-radius:11px;
+    resize:vertical; word-break:break-all; outline:none;
+  }
+  .syncbox:focus{ border-color:var(--accent-line2) }
+
+  /* ===== 背诵分析页 ===== */
+  .ancard{
+    border:1px solid var(--line); border-radius:16px; background:#fff; padding:16px 16px 17px;
+    margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .anttl{
+    display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+    font-size:11.5px; letter-spacing:.6px; color:var(--muted); margin-bottom:13px;
+  }
+  .anttl small{ font-size:11px; letter-spacing:0; color:#b3aca1; font-weight:400 }
+  .anttl small b{ color:var(--accent); font-weight:700 }
+  .anhero{ display:flex; align-items:center; gap:16px }
+  .anring{
+    flex:none; width:96px; height:96px; border-radius:50%; display:grid; place-items:center;
+    background:conic-gradient(var(--accent) 0deg, var(--accent) 0deg, #eeeae1 0deg);
+    position:relative;
+  }
+  .anring::after{
+    content:""; position:absolute; inset:9px; border-radius:50%; background:#fff;
+  }
+  .anring span{
+    position:relative; z-index:1; font-size:19px; font-weight:800; color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .anhero-r{ flex:1; min-width:0 }
+  .anbig{ font-size:16px; color:#4a4a4a }
+  .anbig b{ font-size:26px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums }
+  .ansub{ font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.5 }
+  .anchips{ display:flex; flex-wrap:wrap; gap:7px; margin-top:11px }
+  .anchip{
+    font-size:11px; color:#6f6a61; background:#f6f3ec; border:1px solid #ece7dd;
+    border-radius:999px; padding:4px 10px;
+  }
+  .anchip b{ color:var(--ink); font-weight:700 }
+  .anstack{
+    display:flex; height:16px; border-radius:999px; overflow:hidden; background:#eeeae1;
+  }
+  .anstack i{ display:block; height:100%; transition:width .35s ease }
+  .anlegend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:11px }
+  .anlegend span{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:#6f6a61 }
+  .anlegend i{ width:9px; height:9px; border-radius:3px; display:block }
+  .anchapters{ display:flex; flex-direction:column; gap:11px }
+  .anchrow .ct{ display:flex; align-items:baseline; gap:8px; font-size:12.5px; color:var(--ink) }
+  .anchrow .ct b{ margin-left:auto; font-size:11.5px; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums }
+  .anchrow .cbar{ height:7px; border-radius:999px; background:#eeeae1; overflow:hidden; margin-top:6px }
+  .anchrow .cbar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent-2),var(--accent)) }
+  .anweak{ display:flex; flex-direction:column; gap:8px }
+  .anwrow{
+    display:flex; align-items:center; gap:10px; padding:11px 12px;
+    border:1px solid var(--line); border-radius:12px; background:#fdfcf9; cursor:pointer;
+  }
+  .anwrow:active{ transform:translateY(1px) }
+  .anwmain{ flex:1; min-width:0 }
+  .anwq{
+    font-size:12.5px; color:var(--ink); line-height:1.5;
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .anwmeta{ font-size:10.5px; color:#a9a298; margin-top:4px }
+  .anwm{
+    flex:none; font-size:11px; font-weight:700; color:var(--accent);
+    background:var(--accent-soft); border:1px solid var(--accent-line2);
+    border-radius:999px; padding:4px 9px; font-variant-numeric:tabular-nums;
+  }
+  .anwm.bad{ color:var(--bad); background:var(--bad-soft); border-color:#f0b8b1 }
+  .anheat{ display:grid; grid-template-columns:repeat(16, 1fr); gap:4px }
+  .anheat i{
+    display:block; height:0; padding-bottom:100%; border-radius:3px;
+    background:#eeeae1; cursor:pointer; transition:transform .12s;
+  }
+  .anheat i:active{ transform:scale(.9) }
+  .anhtip{ font-size:10.5px; color:#a9a298; margin-top:10px }
+  .anempty{ font-size:12px; color:#a9a298; padding:6px 0 }
+  @media (max-width:400px){
+    .anring{ width:84px; height:84px }
+    .anheat{ grid-template-columns:repeat(12, 1fr) }
+  }
+  .taskrow .tinfo{ display:flex; align-items:baseline; gap:8px; margin-bottom:9px }
+  .taskrow .tinfo b{ font-size:14.5px; font-weight:700; color:var(--ink) }
+  .taskrow .tinfo span{ margin-left:auto; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums }
+  .tbar{ height:8px; border-radius:999px; background:#eeeae1; overflow:hidden }
+  .tbar i{ display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--accent-2),var(--accent)); transition:width .35s ease }
+  .calwk, .calgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px }
+  .calwk span{ font-size:10.5px; color:#a9a298; text-align:center; padding-bottom:4px }
+  .calgrid i{
+    display:grid; place-items:center; height:30px; border-radius:9px;
+    font-size:12px; font-style:normal; color:#b3aca1; background:#faf8f3;
+  }
+  .calgrid i.d{ color:var(--ink); background:#f4f1ea }
+  .calgrid i.on{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700 }
+  .calgrid i.now{ box-shadow:0 0 0 2px var(--accent-line2) inset }
+  .cktips{ font-size:11px; color:#a9a298; line-height:1.6; margin-top:10px }
+  body{ padding-bottom:92px }
+
+  /* 新手指引 */
+  .tour{ position:fixed; inset:0; z-index:200; display:none }
+  .tour.on{ display:block }
+  .tour-hole{
+    position:fixed; border-radius:12px; pointer-events:none;
+    box-shadow:0 0 0 9999px rgba(12,16,20,.58), 0 0 0 2px var(--accent-line2);
+    transition:all .22s ease;
+  }
+  .tour-tip{
+    position:fixed; max-width:320px; width:calc(100vw - 32px); box-sizing:border-box;
+    background:#fffdfa; border:1px solid var(--line); border-radius:14px;
+    padding:15px 16px 13px; box-shadow:0 18px 40px -18px rgba(16,24,32,.45);
+  }
+  .tour-tip .tt-step{ font-size:11px; color:var(--accent); letter-spacing:.6px; margin-bottom:5px }
+  .tour-tip b{ display:block; font-size:15.5px; font-weight:800; color:var(--ink); margin-bottom:6px }
+  .tour-tip p{ font-size:13px; color:var(--muted); line-height:1.7; margin:0 0 13px }
+  .tt-acts{ display:flex; align-items:center; gap:8px }
+  .tt-skip{
+    flex:none; font:inherit; font-size:13px; cursor:pointer; border:none; background:transparent;
+    color:var(--muted); padding:8px 4px;
+  }
+  .tt-next{
+    margin-left:auto; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+    border:none; border-radius:10px; padding:9px 18px; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .setnow{
+    border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:12px;
+    padding:12px 14px; font-size:13.5px; color:var(--accent-ink); line-height:1.65;
+  }
+  .setnow b{ font-size:14.5px; color:var(--accent) }
+  .setttl{ font-size:11.5px; color:var(--muted); letter-spacing:.6px; margin-bottom:8px }
+
+  /* 折叠区（点开才展开） */
+  .acc{
+    border:1px solid var(--line); border-radius:12px; background:#fff; margin-top:10px;
+    overflow:hidden; transition:border-color .15s;
+  }
+  .acc[open]{ border-color:var(--accent-line2); background:#fff }
+  .acc summary{
+    list-style:none; cursor:pointer; padding:12px 14px;
+    display:flex; align-items:center; gap:10px; user-select:none;
+  }
+  .acc summary::-webkit-details-marker{ display:none }
+  .acc summary:hover{ background:#fbfaf7 }
+  .accico{ font-size:15px; flex:none; width:20px; text-align:center }
+  .accmain{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
+  .accmain b{ font-size:14px; font-weight:600; color:var(--ink) }
+  .accmain small{ font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .accarrow{
+    flex:none; color:var(--muted); font-size:17px; line-height:1; transition:transform .18s;
+    transform:rotate(90deg);
+  }
+  .acc[open] .accarrow{ transform:rotate(-90deg); color:var(--accent) }
+  .accbd{ padding:2px 14px 14px; border-top:1px solid #f2efe8 }
+
+  .banklist{ display:flex; flex-direction:column; gap:8px; margin-top:12px }
+  .bankrow{
+    border:1px solid var(--line); border-radius:12px; padding:11px 13px;
+    display:flex; align-items:center; gap:10px; background:#fffdfa;
+  }
+  .bankrow.on{ border-color:var(--accent-line2); background:#fbfefc }
+  .bankmain{ flex:1; min-width:0 }
+  .bankmain .bn{ font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .bankmain .bm{ font-size:11.5px; color:var(--muted); margin-top:3px }
+  .bankacts{ display:flex; gap:6px; flex:none }
+  .rnrow{ background:#fbfefc; border-color:var(--accent-line2) }
+  .rninput{
+    flex:1; min-width:0; font:inherit; font-size:14px; padding:9px 11px;
+    border:1px solid var(--accent-line2); border-radius:9px; background:#fff; color:var(--ink);
+  }
+  .rninput:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft) }
+  .mini.ok{ border-color:var(--accent); background:var(--accent); color:#fff }
+  .mini.ok:hover{ filter:brightness(1.06); color:#fff }
+  .btn-primary.small{ padding:10px 18px; font-size:13.5px; align-self:center }
+  .setrow{ display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  .settip{ font-size:11.5px; color:var(--muted); line-height:1.6 }
+
+  /* 主题 / 背景设置 */
+  .swatches{ display:flex; gap:9px; flex-wrap:wrap; align-items:center }
+  .sw{
+    width:27px; height:27px; border-radius:9px; padding:0; cursor:pointer;
+    border:2px solid #fff; box-shadow:0 0 0 1px var(--line); transition:.15s;
+  }
+  .sw:hover{ transform:translateY(-1px) }
+  .sw.on{ box-shadow:0 0 0 2px var(--accent) }
+  .swpick{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted) }
+
+  /* 主题卡片：一块小预览 + 名字 */
+  .themegrid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:9px }
+  .thcard{
+    position:relative; padding:0; cursor:pointer; text-align:left; overflow:hidden;
+    border:1px solid var(--line); border-radius:13px; background:#fff;
+    box-shadow:0 1px 2px rgba(27,36,48,.04); transition:.16s;
+  }
+  .thcard:hover{ transform:translateY(-1px) }
+  .thcard.on{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent-line) }
+  .thprev{
+    height:44px; display:flex; align-items:center; justify-content:center; gap:5px;
+    border-bottom:1px solid rgba(0,0,0,.04);
+  }
+  .thprev .dot{ width:12px; height:12px; border-radius:50% }
+  .thprev .bar{ width:26px; height:6px; border-radius:99px }
+  .thname{
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    font-size:11.5px; color:#4a4a4a; padding:6px 4px 7px;
+  }
+  .thcard.on .thname{ color:var(--accent-ink); font-weight:700 }
+  .thcard.on .thname::after{ content:"✓"; font-size:11px }
+  .themecustom{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    font-size:11.5px; color:var(--muted);
+  }
+  input[type=color]{
+    width:27px; height:27px; border:1px solid var(--line); border-radius:9px;
+    background:#fff; padding:2px; cursor:pointer;
+  }
+  .bgrow{ display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  .slider{ display:flex; align-items:center; gap:10px; margin-top:12px }
+  .slider input[type=range]{ flex:1; accent-color:var(--accent); height:20px }
+  .sltxt{ font-size:12px; color:var(--muted); flex:none }
+  .slnum{ font-size:12px; color:var(--ink); width:42px; text-align:right; font-variant-numeric:tabular-nums }
+  .bgprev{
+    margin-top:10px; height:64px; border-radius:11px; border:1px dashed var(--line);
+    background:#fbfaf7 center/cover no-repeat; display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; color:var(--muted); overflow:hidden;
+  }
+
+  /* 通关次数选择 */
+  .tgrow{ display:flex; gap:7px; flex-wrap:wrap; margin-top:12px }
+  .tgb{
+    min-width:40px; padding:8px 12px; border-radius:9px; cursor:pointer; font:inherit;
+    font-size:13px; border:1px solid var(--line); background:#fff; color:#5a6472; transition:.15s;
+    font-variant-numeric:tabular-nums;
+  }
+  .tgb:hover{ border-color:var(--accent-line2); color:var(--accent) }
+  .tgb.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700 }
+
+  /* ===== 收藏 ===== */
+  .favbtn{
+    margin-left:auto; flex:none; width:34px; height:34px; border-radius:10px;
+    border:1px solid var(--line); background:#fff; cursor:pointer;
+    font-size:17px; line-height:1; color:#c2b9a4; display:grid; place-items:center;
+    transition:.15s; font-family:inherit;
+  }
+  .favbtn:hover{ border-color:#e3cf8f; background:#fffdf4; color:#c9a227; transform:translateY(-1px) }
+  .favbtn.on{ background:#fdf6e4; border-color:#e6d193; color:#c9a227 }
+  .favbtn.pop{ animation: pop .3s ease }
+  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.28)} 100%{transform:scale(1)} }
+  .btn-ghost.fav{ display:flex; align-items:center; gap:5px; color:#8d7c4e }
+  .btn-ghost.fav:hover{ color:#b98a1e; border-color:#e0cf9c }
+  .btn-ghost.fav b{ font-variant-numeric:tabular-nums }
+
+  .modal{ position:fixed; inset:0; z-index:80; display:none }
+  .modal.open{ display:block }
+  .mask{ position:absolute; inset:0; background:rgba(27,36,48,.42); backdrop-filter:blur(2px) }
+  .sheet{
+    position:relative; width:min(760px, calc(100% - 32px)); margin:6vh auto 0; max-height:82vh;
+    background:#fff; border-radius:18px; box-shadow:0 24px 70px rgba(0,0,0,.26);
+    display:flex; flex-direction:column; overflow:hidden;
+    animation: sheetIn .24s cubic-bezier(.22,.61,.36,1);
+  }
+  @keyframes sheetIn{ from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
+  .sheet-hd{ display:flex; align-items:center; gap:10px; padding:17px 22px; border-bottom:1px solid var(--line); flex:none }
+  .sheet-hd h3{ font-size:16px; font-weight:700 }
+  .sheet-hd .cnt{ font-size:12px; color:var(--muted) }
+  .sheet-hd .close{
+    margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:9px;
+    width:30px; height:30px; cursor:pointer; color:var(--muted); font-size:15px; line-height:1;
+  }
+  .sheet-hd .close:hover{ color:var(--ink); border-color:#cfc9bd }
+  .sheet-bd{ overflow:auto; padding:14px 18px 22px }
+  .favitem{ border:1px solid var(--line); border-radius:13px; padding:13px 14px; margin-bottom:10px; display:flex; gap:12px; align-items:flex-start }
+  .favitem:hover{ border-color:#e0d9c8; background:#fffdfa }
+  .favmain{ flex:1; min-width:0 }
+  .favmeta{ display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted); margin-bottom:5px }
+  .favq{ font-size:14.5px; line-height:1.66; margin-bottom:7px; color:var(--ink) }
+  .fava{ display:inline-block; font-size:12.5px; color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent-line); padding:3px 9px; border-radius:7px }
+  .favacts{ display:flex; flex-direction:column; gap:6px; flex:none }
+  .mini{
+    border:1px solid var(--line); background:#fff; font:inherit; font-size:12px;
+    padding:6px 10px; border-radius:8px; cursor:pointer; color:#5a6472; white-space:nowrap; transition:.15s;
+  }
+  .mini:hover{ border-color:var(--accent-line2); color:var(--accent); background:#fbfefc }
+  .mini.gold:hover{ border-color:#e3cf8f; color:#b98a1e; background:#fffdf4 }
+  .empty{ color:var(--muted); font-size:14px; text-align:center; padding:44px 10px; line-height:2.1 }
+  .empty span{ font-size:26px; display:block; margin-bottom:6px }
+
+  /* ===== 导入文档 ===== */
+  .drop{
+    border:1.5px dashed #d9d3c6; border-radius:14px; padding:26px 18px; text-align:center;
+    cursor:pointer; transition:.16s; background:#fcfbf8;
+  }
+  .drop:hover{ border-color:var(--accent-line2); background:#fbfefc }
+  .drop.over{ border-color:var(--accent); background:#f2faf6 }
+  .drop-ico{ font-size:22px; color:#b7ae9d; line-height:1; margin-bottom:8px }
+  .drop-t{ font-size:14.5px; font-weight:600; margin-bottom:6px }
+  .drop-s{ font-size:12px; color:var(--muted); line-height:1.8 }
+  .impstat{ margin-top:14px; font-size:13px; color:#44505e; line-height:1.9; min-height:20px }
+  .impstat b{ color:var(--accent) }
+  .impstat .bad{ color:var(--bad) }
+  .implist{ margin-top:6px; max-height:38vh; overflow:auto }
+  .impitem{ border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:8px; background:#fffdfa }
+  .impitem .iq{ font-size:13.5px; line-height:1.6; margin-bottom:5px }
+  .impitem .ia{ font-size:12px; color:var(--accent) }
+  .impitem .io{ font-size:12px; color:var(--muted); line-height:1.7; margin-top:3px }
+  .impactions{ display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap }
+  .impactions .btn-primary[disabled]{ opacity:.45; cursor:default; box-shadow:none }
+  .impwarn{ margin-top:12px; font-size:11.5px; color:#a49c8d; line-height:1.8 }
+
+  /* AI 提示词 */
+  .aibox{ margin-top:12px; border:1px solid #e8e2d3; border-radius:12px; background:#fffdf7; overflow:hidden }
+  .aibox summary{
+    cursor:pointer; list-style:none; padding:11px 14px; font-size:12.5px; color:#8d7c4e;
+    font-weight:600; display:flex; align-items:center; gap:7px; outline:none;
+  }
+  .aibox summary::-webkit-details-marker{ display:none }
+  .aibox summary::before{ content:"🤖"; font-size:13px }
+  .aibox summary:hover{ background:#fffaf0 }
+  .aibox[open] summary{ border-bottom:1px dashed #ece4d2 }
+  .promptbox{
+    margin:0; padding:13px 14px; font-family:inherit; font-size:12px; line-height:1.85;
+    color:#4b5563; white-space:pre-wrap; max-height:200px; overflow:auto; background:#fff;
+    border-bottom:1px dashed #ece4d2;
+  }
+  .aiact{ display:flex; align-items:center; gap:10px; padding:10px 14px; flex-wrap:wrap }
+  .aitip{ font-size:11px; color:#a49c8d }
+
+  .toast{
+    position:fixed; left:50%; bottom:42px; transform:translate(-50%,14px);
+    background:rgba(27,36,48,.9); color:#fff; font-size:13px; padding:9px 16px;
+    border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0) }
+
+  @media (max-width:620px){
+    main{padding:16px 12px 8px}
+    .card{padding:20px 16px 16px; min-height:0; border-radius:16px}
+    .qmeta{gap:8px; margin-bottom:12px}
+    .qtext{font-size:17px; line-height:1.66; margin-bottom:16px}
+    .options{gap:8px}
+    .opt{font-size:15px; padding:13px 12px; border-radius:12px; min-height:52px; align-items:center}
+    .opt .ltr{width:24px; height:24px; font-size:12px}
+    .feedback{margin-top:14px; font-size:13px}
+    .feedback .continue{margin-left:0; width:100%; padding:11px}
+    .opt.correct .txt, .opt.dim .txt{line-height:1.55}
+    .done-grid{grid-template-columns:1fr 1fr}
+    .done-actions{flex-direction:column; align-items:stretch; gap:10px}
+    .done-actions .btn-primary, .done-actions .btn-second{width:100%; text-align:center; align-self:stretch; padding:13px 14px}
+
+    /* 顶栏：第一行 齿轮 + 标题 + 两枚数字，第二行两个等宽按钮 */
+    .bar{
+      display:grid; grid-template-columns:auto 1fr auto; align-items:center;
+      gap:9px 8px; padding:11px 12px 10px;
+    }
+    .gear{grid-column:1; grid-row:1; width:30px; height:30px; border-radius:8px}
+    .gear svg{width:15px; height:15px}
+    .brand{grid-column:2; grid-row:1; gap:8px; min-width:0}
+    .brand .mark{width:26px; height:26px; border-radius:8px; font-size:12px}
+    .brand b{font-size:12.5px; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block}
+    .brand small{display:none}
+    .stats{grid-column:3; grid-row:1; gap:6px}
+    .stat{padding:4px 8px; gap:4px; border-radius:8px}
+    .stat .k{font-size:10px; letter-spacing:0}
+    .stat .v{font-size:14px}
+    .acts{
+      grid-column:1 / -1; grid-row:2;
+      display:grid; grid-template-columns:repeat(2,1fr); gap:7px;
+    }
+    .acts .btn-ghost{padding:9px 4px; font-size:12px; text-align:center; white-space:nowrap; border-radius:9px}
+
+    /* 翻页条：按钮等宽好点 */
+    .navrow{margin-top:14px; padding-top:12px; gap:8px}
+    .navbtn{flex:1; justify-content:center; padding:11px 8px; font-size:13px}
+    .navhint{display:none}
+
+    footer{padding:4px 12px 96px; font-size:11.5px; line-height:1.85}
+    .foot-desk{display:none}
+    .foot-mob{display:block}
+
+    .sheet{margin:8vh auto 0; width:calc(100% - 20px); max-height:84vh}
+    .sheet-hd{padding:14px 16px}
+    .sheet-bd{padding:12px 14px 18px}
+    .favitem{flex-direction:column; gap:9px}
+    .favacts{flex-direction:row}
+    .favacts .mini{flex:1; text-align:center; padding:8px}
+    .promptbox{max-height:160px; font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div id="bgLayer" aria-hidden="true"></div>
+
+<!-- ===== 顶栏 ===== -->
+<header>
+  <div class="bar">
+    <div class="brand" id="brandBox" role="button" tabindex="0" title="点头像或昵称进设置">
+      <div class="mark" id="userAva">胡</div>
+      <div>
+        <b id="userName">胡罗贝</b>
+        <small id="brandSub">每道题答对 5 次即通关归档</small>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">总题数</span><span class="v" id="statTotal">0</span></div>
+      <div class="stat pass"><span class="k">已通过</span><span class="v" id="statPass">0</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn-ghost fav" id="btnFav" type="button">收藏本 <b id="favCount">0</b></button>
+      <button class="btn-ghost" id="btnReset" type="button">重置进度</button>
+    </div>
+  </div>
+  <div class="progressline"><i id="progBar"></i></div>
+</header>
+
+<main>
+  <!-- ===== 答题视图 ===== -->
+  <section class="card" id="quizView">
+    <div class="qmeta">
+      <span class="chip" id="chapter">第1章</span>
+      <span class="dots" id="dots"></span>
+      <button class="favbtn" id="favBtn" type="button" title="收藏本题（快捷键 F）" aria-label="收藏本题">☆</button>
+    </div>
+    <div class="qtext" id="qtext">加载中…</div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="navrow">
+      <button class="navbtn" id="btnPrev" type="button">← 上一题</button>
+      <button class="navbtn navexit" id="btnExitReview" type="button">退出复习</button>
+      <span class="navhint">左滑下一题 · 右滑上一题</span>
+      <button class="navbtn" id="btnNext" type="button">下一题 →</button>
+    </div>
+  </section>
+
+  <!-- ===== 完成视图 ===== -->
+  <section class="card" id="doneView">
+    <div class="done-emoji">🏁</div>
+    <h2>全部通关，题库已清空</h2>
+    <p class="done-sub" id="doneSub"></p>
+    <div class="done-grid">
+      <div class="done-cell"><div class="k">总题数</div><div class="v" id="doneTotal">0</div></div>
+      <div class="done-cell"><div class="k">累计作答</div><div class="v" id="doneAnswered">0</div></div>
+      <div class="done-cell"><div class="k">正确率</div><div class="v" id="doneAcc">0%</div></div>
+    </div>
+    <div class="done-actions">
+      <button class="btn-primary" id="btnReview" type="button">整体复习（把全部题目重做一遍）</button>
+      <button class="btn-second" id="btnAgain" type="button">再刷一轮（清空掌握度）</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-desk">
+    操作：点击选项即可作答，也可用键盘 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 或 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 选择。
+    翻题：<b>向左滑动</b>（或按 <kbd>→</kbd>）下一题，<b>向右滑动</b>（或按 <kbd>←</kbd>）上一题；翻过去没作答的题不会丢，稍后还会出现。
+    收藏：点题卡右上角的 ☆ 或按 <kbd>F</kbd> 收进收藏本，右上角「收藏本」随时翻看、跳转重做。
+    答对 → 自动进入下一题；答错 → 停在本题显示正确答案，点「下一题 →」（或按 <kbd>Enter</kbd> / <kbd>→</kbd>）继续，该题稍后再出现（掌握度 −1）。进度自动保存在本机浏览器。
+  </div>
+  <div class="foot-mob">
+    点选项作答 · 答对自动下一题，答错停在本题看正确答案后点「下一题 →」· 左滑下一题、右滑上一题 · 点右上角 ☆ 收藏。每题答对 5 次归档（次数可在设置里改）。进度自动保存在本机。
+  </div>
+</footer>
+
+<!-- ===== 首次使用：设头像和名字（可跳过） ===== -->
+<div class="modal" id="helloModal">
+  <div class="mask" id="helloMask"></div>
+  <div class="sheet hellosheet">
+    <div class="sheet-bd hellobd">
+      <div class="hellotop">
+        <button class="hpava" id="hAva" type="button" title="点这里从相册选头像">胡</button>
+        <div class="hmain">
+          <b>先认识一下？</b>
+          <div class="hsub">设个头像和名字，右上角就会显示你自己。</div>
+        </div>
+      </div>
+
+      <label class="hlabel">名字</label>
+      <input class="hinput" id="hName" type="text" maxlength="12" placeholder="比如：胡罗贝" aria-label="你的名字">
+
+      <label class="hlabel">头像</label>
+      <button class="hpick" id="hPick" type="button">从相册选一张（不选就用黑色头像）</button>
+      <input type="file" id="hFile" accept="image/*" hidden>
+
+      <button class="hgo" id="hStart" type="button">开始刷题</button>
+      <button class="hskip" id="hSkip" type="button">跳过，直接用默认</button>
+      <div class="hnote">可以跳过：默认头像是纯黑色，名字叫「胡罗贝」。以后在设置里随时能改。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 每次进入：选题库 ===== -->
+<div class="modal" id="bankModal">
+  <div class="mask" id="bankMask"></div>
+  <div class="sheet banksheet">
+    <div class="sheet-hd">
+      <h3>今天背哪一份</h3>
+      <span class="cnt" id="bankCnt"></span>
+      <button class="close" id="bankClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-bd">
+      <div class="bklist" id="bkList"></div>
+      <button class="bkgo" id="bkGo" type="button">用默认题库开始</button>
+      <div class="bktip">点某一份直接进入；把常用的那份「设为默认」，下次打开会排在最前并作为默认入口。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 新手指引 ===== -->
+<div class="tour" id="tour" aria-hidden="true">
+  <div class="tour-hole" id="tourHole"></div>
+  <div class="tour-tip" id="tourTip">
+    <div class="tt-step" id="tourStep">1 / 5</div>
+    <b id="tourTitle">标题</b>
+    <p id="tourText">说明</p>
+    <div class="tt-acts">
+      <button class="tt-skip" id="tourSkip" type="button">跳过</button>
+      <button class="tt-next" id="tourNext" type="button">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 签到页 ===== -->
+<section class="page" id="viewCheck">
+  <div class="pagewrap">
+    <div class="pagehd"><h3>签到</h3><span class="cnt" id="ckToday">—</span></div>
+
+    <div class="ckhero">
+      <div class="ckhero-l">
+        <div class="ckst" id="ckState">今天还没签到</div>
+        <div class="cksub" id="ckSub">每天背几道，签到别断，连着签更有成就感。</div>
+      </div>
+      <button class="ckbtn" id="ckBtn" type="button">签 到</button>
+    </div>
+
+    <div class="ckgrid">
+      <div class="ckcell"><div class="k">连续签到</div><div class="v"><span id="ckStreak">0</span><small>天</small></div></div>
+      <div class="ckcell"><div class="k">累计签到</div><div class="v"><span id="ckTotal">0</span><small>天</small></div></div>
+      <div class="ckcell"><div class="k">本月签到</div><div class="v"><span id="ckMonth">0</span><small>天</small></div></div>
+    </div>
+
+    <div class="ckcard">
+      <div class="ckttl">今日任务<span class="ckedit" id="ckEdit" role="button" tabindex="0">改目标</span></div>
+      <div class="taskrow" id="ckTask">
+        <div class="tinfo"><b id="ckTaskTxt">背 10 道题</b><span id="ckTaskNum">0 / 10</span></div>
+        <div class="tbar"><i id="ckTaskBar"></i></div>
+      </div>
+    </div>
+
+    <div class="ckcard">
+      <div class="ckttl" id="ckCalTtl">本月打卡</div>
+      <div class="calwk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="calgrid" id="ckCal"></div>
+      <div class="cktips">青色圆点是签到日，浅色圈是今天。签到只记日期，不上传任何数据。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 背诵分析页 ===== -->
+<section class="page" id="viewStats">
+  <div class="pagewrap">
+    <div class="pagehd"><h3>背诵分析</h3><span class="cnt" id="anBank"></span></div>
+
+    <div class="ancard">
+      <div class="anhero">
+        <div class="anring" id="anRing"><span id="anRingTxt">0%</span></div>
+        <div class="anhero-r">
+          <div class="anbig"><b id="anPass">0</b> / <span id="anTotal">0</span> 题已通关</div>
+          <div class="ansub" id="anSub">还能再答对 0 题就通关了</div>
+          <div class="anchips">
+            <span class="anchip">总作答 <b id="anAns">0</b> 次</span>
+            <span class="anchip">正确率 <b id="anRate">—</b></span>
+            <span class="anchip">收藏 <b id="anFav">0</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ancard">
+      <div class="anttl">掌握度分布 <small>每题需答对 <b id="anTarget">5</b> 次</small></div>
+      <div class="anstack" id="anStack"></div>
+      <div class="anlegend" id="anLegend"></div>
+    </div>
+
+    <div class="ancard">
+      <div class="anttl">章节进度</div>
+      <div class="anchapters" id="anChapters"></div>
+    </div>
+
+    <div class="ancard">
+      <div class="anttl">还没拿下的题 <small>掌握度最低、点一下直接去做</small></div>
+      <div class="anweak" id="anWeak"></div>
+    </div>
+
+    <div class="ancard">
+      <div class="anttl">错得最多的题 <small>按答错次数排，点一下直接重做</small></div>
+      <div class="anweak" id="anWrong"></div>
+    </div>
+
+    <div class="ancard">
+      <div class="anttl">全题库热力图 <small id="anHeatSub">颜色越深掌握越好</small></div>
+      <div class="anheat" id="anHeat"></div>
+      <div class="anhtip">点任意格子可以直接跳到那道题。</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== 设置页 ===== -->
+<section class="page" id="viewSet">
+  <div class="pagewrap">
+    <div class="pagehd"><h3>设置</h3><span class="cnt" id="setCnt"></span></div>
+
+    <div class="profile">
+      <button class="pava" id="setAva" type="button" title="点这里从相册换头像">胡</button>
+      <div class="pmain">
+        <input class="pname" id="setName" type="text" maxlength="12" placeholder="填一下你的名字" aria-label="你的名字">
+        <div class="ptip">点头像可从相册换图</div>
+      </div>
+      <input type="file" id="avaFile" accept="image/*" hidden>
+    </div>
+
+    <div class="setnow" id="setNow"></div>
+
+    <details class="acc" id="accBank">
+      <summary>
+        <span class="accico">📚</span>
+        <span class="accmain"><b>切换题库</b><small id="accBankSub">内置题库</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="banklist" id="setBanks"></div>
+        <div class="setrow" style="margin-top:12px">
+          <button class="btn-primary small" id="btnImport" type="button">导入文档生成新题库</button>
+          <span class="settip">支持 .docx / .txt / .md</span>
+        </div>
+      </div>
+    </details>
+
+    <details class="acc" id="accTarget">
+      <summary>
+        <span class="accico">🎯</span>
+        <span class="accmain"><b>通关次数</b><small id="accTargetSub">每题答对 5 次算通关</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="tgrow" id="setTarget"></div>
+        <div class="settip" style="margin-top:8px">调小会立刻让更多题变成已通过；调大则这些题要再多答对几次才会重新归档。已有进度不会被清空。</div>
+      </div>
+    </details>
+
+    <details class="acc" id="accDaily">
+      <summary>
+        <span class="accico">📆</span>
+        <span class="accmain"><b>每日目标</b><small id="accDailySub">每天背 10 道题</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="tgrow" id="setDaily"></div>
+        <div class="setrow" style="margin-top:10px">
+          <input class="dnum" id="dailyInput" type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="自己填，1–200" aria-label="每日目标题数">
+          <button class="btn-primary small" id="dailySave" type="button">保存</button>
+        </div>
+        <div class="settip" style="margin-top:8px">这里只是签到页「今日任务」的目标数，不影响通关标准。每天 0 点自动重新计数。</div>
+      </div>
+    </details>
+
+    <details class="acc" id="accApk">
+      <summary>
+        <span class="accico">📦</span>
+        <span class="accmain"><b>安装包</b><small id="accApkSub">安卓版 v2.0 · 有下载页</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="setrow">
+          <a class="dlbtn" id="apkDl"
+             href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
+             rel="noopener">打开下载页（安卓安装包）</a>
+        </div>
+        <div class="settip" style="margin-top:8px">下载页里永远是最新版本，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。也可以把下载页链接分享给别人。</div>
+      </div>
+    </details>
+
+    <details class="acc" id="accSync">
+      <summary>
+        <span class="accico">🔄</span>
+        <span class="accmain"><b>账号同步</b><small id="accSyncSub">换手机用「同步码」搬数据</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="settip" style="margin:0 0 10px">把这边生成的同步码复制到新手机/新浏览器，粘贴恢复，题库、进度、收藏、签到、头像昵称全都搬过去。</div>
+        <div class="setrow">
+          <button class="btn-primary small" id="syncGen" type="button">生成同步码</button>
+          <button class="btn-ghost small" id="syncCopy" type="button">复制</button>
+          <button class="btn-ghost small" id="syncFile" type="button">存成备份文件</button>
+        </div>
+        <textarea class="syncbox" id="syncCode" spellcheck="false" placeholder="生成后同步码会出现在这里；也可以把别处复制来的同步码粘进来，点下面的「恢复数据」"></textarea>
+        <div class="setrow">
+          <button class="btn-primary small" id="syncApply" type="button">恢复数据</button>
+          <button class="btn-ghost small" id="syncPick" type="button">读备份文件</button>
+          <input type="file" id="syncFilePick" accept=".txt,.json,text/plain,application/json" hidden>
+        </div>
+        <div class="settip" style="margin-top:8px" id="syncTip">恢复会用同步码里的数据整体覆盖本机存档，建议先在旧设备确认码是最新的。</div>
+      </div>
+    </details>
+
+    <details class="acc" id="accTheme">
+      <summary>
+        <span class="accico">🎨</span>
+        <span class="accmain"><b>主题</b><small id="accThemeSub">松绿</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="themegrid" id="setThemeGrid"></div>
+        <div class="themecustom">
+          <span>想自己配一个主色：</span>
+          <label class="swpick"><input type="color" id="swCustom" value="#1f6f5c"><b>自定义主色</b></label>
+        </div>
+      </div>
+    </details>
+
+    <details class="acc" id="accBg">
+      <summary>
+        <span class="accico">🖼️</span>
+        <span class="accmain"><b>背景图</b><small id="accBgSub">默认浅米色渐变</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="bgrow">
+          <button class="mini" id="bgPick" type="button">从相册选图</button>
+          <button class="mini" id="bgClear" type="button">用回默认背景</button>
+          <input type="file" id="bgFile" accept="image/*" hidden>
+        </div>
+        <div class="slider">
+          <span class="sltxt">透明度</span>
+          <input type="range" id="bgOp" min="0" max="100" step="5" value="35" aria-label="背景图透明度">
+          <span class="slnum" id="bgOpTxt">35%</span>
+        </div>
+        <div class="bgprev" id="bgPrev">还没有选背景图，默认是浅米色渐变</div>
+      </div>
+    </details>
+
+    <div class="setrow" style="margin-top:14px">
+      <button class="mini" id="btnReset2" type="button">重置当前题库进度</button>
+      <span class="settip">只清掉这份题库的掌握度，收藏本和签到记录都保留。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 底部三栏 ===== -->
+<nav class="tabbar" role="tablist">
+  <button class="tab on" id="tabQuiz" type="button" data-tab="quiz">
+    <span class="tib">📖</span><span class="tlb">背吧</span>
+  </button>
+  <button class="tab" id="tabStats" type="button" data-tab="stats">
+    <span class="tib">📊</span><span class="tlb">分析</span>
+  </button>
+  <button class="tab" id="tabCheck" type="button" data-tab="check">
+    <span class="tib">📅</span><span class="tlb">签到</span>
+  </button>
+  <button class="tab" id="tabSet" type="button" data-tab="set">
+    <span class="tib">⚙️</span><span class="tlb">设置</span>
+  </button>
+</nav>
+
+<!-- ===== 收藏本 ===== -->
+<div class="modal" id="favModal">
+  <div class="mask" id="favMask"></div>
+  <div class="sheet">
+    <div class="sheet-hd">
+      <h3>★ 收藏本</h3>
+      <span class="cnt" id="favCnt2">0 题</span>
+      <button class="close" id="favClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-bd" id="favList"></div>
+  </div>
+</div>
+
+<!-- ===== 复习结束小结 ===== -->
+<div class="modal" id="rvModal">
+  <div class="mask" id="rvMask"></div>
+  <div class="sheet">
+    <div class="sheet-hd">
+      <h3>复习结束</h3>
+      <span class="cnt" id="rvCnt"></span>
+      <button class="close" id="rvClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-bd">
+      <div class="rvgrid" id="rvStat"></div>
+      <div class="rvwrong" id="rvWrong"></div>
+      <div class="impactions rvacts" id="rvActs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 导入文档 ===== -->
+<div class="modal" id="impModal">
+  <div class="mask" id="impMask"></div>
+  <div class="sheet">
+    <div class="sheet-hd">
+      <h3>导入文档生成题库</h3>
+      <span class="cnt">.docx / .txt / .md</span>
+      <button class="close" id="impClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-bd">
+      <div class="drop" id="impDrop">
+        <input type="file" id="impFile" accept=".docx,.txt,.md,text/plain" hidden>
+        <div class="drop-ico">＋</div>
+        <div class="drop-t">点击选择文档，或把文件拖到这里</div>
+        <div class="drop-s">题目需带 A–D 选项，并在题干括号里标出正确答案，例如「…的主要原因是（ B ）。」</div>
+      </div>
+      <details class="aibox" id="impAiBox">
+        <summary>格式对不上？点这里复制「AI 整理提示词」，让 AI 先转成标准题库</summary>
+        <pre class="promptbox" id="impPrompt">你是题库整理助手。请把我接下来提供的文档，整理成用于「选择题记忆闯关」的纯文本题库，严格按以下规则输出：
+
+1. 只保留单选题；判断题、填空题、名词解释、简答题、计算题、问答论述全部删除。
+2. 每道题的题干占一行，题干中保留一个空括号，括号内写上正确答案的字母，格式：（ B ）。
+3. 选项紧跟题干另起一行，格式：A、选项内容　B、选项内容　C、选项内容　D、选项内容。四个选项必须完整，不允许出现空选项。
+4. 章节标题单独占一行并保留原样，例如：第3章 钢结构的连接。
+5. 题号连续编号，格式：1、2、3、……，每章可以重新从 1 开始。
+6. 严格保留原文的题干与选项用词，不要改写、不要精简、不要合并或拆分选项，不要调整选项顺序。
+7. 依赖图片、公式截图、表格才能作答的题目，直接删除。
+8. 原文没有给出答案的题目，直接删除，绝对不要猜测或编造答案。
+9. 只输出整理后的题库正文，不要任何解释、前言、结语，也不要加 Markdown 代码块标记。
+
+输出示例：
+第2章 钢结构材料
+1、钢材的设计强度是根据（ C ）确定的。
+A、比例极限　B、弹性极限　C、屈服点　D、极限强度
+2、同类钢种的钢板，厚度越大，（ A ）。
+A、强度越低　B、塑性越好　C、韧性越好　D、内部构造缺陷越少
+
+下面是我的文档内容：
+（把原始文档粘贴到这里）</pre>
+        <div class="aiact">
+          <button class="mini gold" id="impCopy" type="button">复制提示词</button>
+          <span class="aitip">整理完存成 .txt，或粘回 Word 存成 .docx，再回来导入</span>
+        </div>
+      </details>
+      <div class="impstat" id="impStat"></div>
+      <div class="implist" id="impList"></div>
+      <div class="impactions">
+        <button class="btn-primary" id="impApply" type="button" disabled>用这份题库开始</button>
+        <button class="mini" id="impResetBank" type="button">恢复内置题库</button>
+      </div>
+      <p class="impwarn">每个题库的进度、收藏各自独立保存：切回原来的题库能接着刷；换成新题库则从零开始，原题库进度不会被覆盖。原始文档不会被修改。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ==================================================================
+   题库：源自《钢结构设计原理练习题库（选择题+填空题）》中选项完整的单选题
+   字段：c 章节 | q 题干 | o 选项 | a 正确选项下标（0=A）
+   ================================================================== */
+const BUILTIN_BANK = [
+  /* ---------- 第1章 绪论 ---------- */
+  {c:"第1章 绪论", q:"在结构设计中，失效概率 Pf 与可靠指标 β 的关系为（ ）。",
+   o:["Pf 越大，β 越大，结构可靠性越差","Pf 越大，β 越小，结构可靠性越差","Pf 越大，β 越小，结构越可靠","Pf 越大，β 越大，结构越可靠"], a:1},
+  {c:"第1章 绪论", q:"钢结构具有塑性韧性好的特点，则主要用于（ ）。",
+   o:["直接承受动力荷载作用的结构","大跨度结构","高耸结构和高层建筑","轻型钢结构"], a:0},
+  {c:"第1章 绪论", q:"在重型工业厂房中，采用钢结构是因为它具有（ ）的特点。",
+   o:["匀质等向体、塑性和韧性好","匀质等向体、轻质高强","轻质高强、塑性和韧性好","可焊性、耐热性好"], a:2},
+  {c:"第1章 绪论", q:"钢结构一般不会因偶然超载或局部荷载而突然断裂破坏，这是由于钢材具有（ ）。",
+   o:["良好的塑性","良好的韧性","均匀的内部组织","良好的弹性"], a:0},
+  {c:"第1章 绪论", q:"钢结构的主要缺点是（ ）。",
+   o:["结构的重量大","造价高","易腐蚀、不耐火","施工困难多"], a:2},
+  {c:"第1章 绪论", q:"大跨度结构常采用钢结构的主要原因是钢结构（ ）。",
+   o:["密封性好","自重轻","制造工厂化","便于拆装"], a:1},
+
+  /* ---------- 第2章 钢结构材料 ---------- */
+  {c:"第2章 材料", q:"在构件发生断裂破坏前，有明显先兆的情况是（ ）的典型特征。",
+   o:["脆性破坏","塑性破坏","强度破坏","失稳破坏"], a:1},
+  {c:"第2章 材料", q:"建筑钢材的伸长率与（ ）标准拉伸试件标距间长度的伸长值有关。",
+   o:["到达屈服应力时","到达极限应力时","试件塑性变形后","试件断裂后"], a:3},
+  {c:"第2章 材料", q:"钢材的设计强度是根据（ ）确定的。",
+   o:["比例极限","弹性极限","屈服点","极限强度"], a:2},
+  {c:"第2章 材料", q:"结构工程中使用钢材的塑性指标，目前最主要用（ ）表示。",
+   o:["流幅","冲击韧性","可焊性","伸长率"], a:3},
+  {c:"第2章 材料", q:"钢材牌号 Q235、Q345、Q390 是根据材料（ ）命名的。",
+   o:["屈服点","设计强度","标准强度","含碳量"], a:0},
+  {c:"第2章 材料", q:"钢材经历了应变硬化（应变强化）之后（ ）。",
+   o:["强度提高","塑性提高","冷弯性能提高","可焊性提高"], a:0},
+  {c:"第2章 材料", q:"型钢中的 H 型钢和工字钢相比，（ ）。",
+   o:["两者所用的钢材不同","前者的翼缘相对较宽","前者的强度相对较高","两者的翼缘都有较大的斜度"], a:1},
+  {c:"第2章 材料", q:"钢材是理想的（ ）。",
+   o:["弹性体","塑性体","弹塑性体","非弹性体"], a:2},
+  {c:"第2章 材料", q:"3 号镇静钢设计强度可以提高 5%，是因为镇静钢比沸腾钢（ ）好。",
+   o:["脱氧","炉种","屈服强度","浇注质量"], a:0},
+  {c:"第2章 材料", q:"同类钢种的钢板，厚度越大，（ ）。",
+   o:["强度越低","塑性越好","韧性越好","内部构造缺陷越少"], a:0},
+  {c:"第2章 材料", q:"对钢材的分组是根据钢材的（ ）确定的。",
+   o:["钢种","钢号","横截面积的大小","厚度与直径"], a:3},
+  {c:"第2章 材料", q:"钢材在复杂应力状态下的屈服条件是由（ ）等于单向拉伸时的屈服点决定的。",
+   o:["最大主拉应力","最大剪应力","最大主压应力","折算应力"], a:3},
+  {c:"第2章 材料", q:"大跨度结构应优先选用钢结构，其主要原因是（ ）。",
+   o:["钢结构具有良好的装配性","钢材的韧性好","钢材接近各向均质体，力学计算结果与实际结果最符合","钢材的重量与强度之比小于混凝土等其他材料"], a:3},
+  {c:"第2章 材料", q:"进行疲劳验算时，计算部分的设计应力幅应按（ ）。",
+   o:["标准荷载计算","设计荷载计算","考虑动力系数的标准荷载计算","考虑动力系数的设计荷载计算"], a:0},
+  {c:"第2章 材料", q:"沸腾钢与镇静钢冶炼浇注方法的主要不同之处是（ ）。",
+   o:["冶炼温度不同","冶炼时间不同","沸腾钢不加脱氧剂","两者都加脱氧剂，但镇静钢再加强脱氧剂"], a:3},
+  {c:"第2章 材料", q:"符号 L 125×80×10 表示（ ）。",
+   o:["等肢角钢","不等肢角钢","钢板","槽钢"], a:1},
+  {c:"第2章 材料", q:"假定钢材为理想的弹塑性体，是指屈服点以前材料为（ ）。",
+   o:["非弹性的","塑性的","弹塑性的","完全弹性的"], a:3},
+  {c:"第2章 材料", q:"在钢结构的构件设计中，认为钢材屈服点是构件可以达到的（ ）。",
+   o:["最大应力","设计应力","疲劳应力","稳定临界应力"], a:0},
+  {c:"第2章 材料", q:"当温度从常温下降为低温时，钢材的塑性和冲击韧性（ ）。",
+   o:["升高","下降","不变","升高不多"], a:1},
+  {c:"第2章 材料", q:"在连续反复荷载作用下，当应力比 ρ = σmin/σmax = −1 时，称为（ ）。",
+   o:["完全对称循环","脉冲循环","不完全对称循环","不对称循环"], a:0},
+  {c:"第2章 材料", q:"钢材的力学性能指标，最基本、最主要的是（ ）时的力学性能指标。",
+   o:["承受剪切","承受弯曲","单向拉伸","双向和三向受力"], a:2},
+  {c:"第2章 材料", q:"钢材的冷作硬化，使（ ）。",
+   o:["强度提高，塑性和韧性下降","强度、塑性和韧性均提高","强度、塑性和韧性均降低","塑性降低，强度和韧性提高"], a:0},
+  {c:"第2章 材料", q:"承重结构用钢材应保证的基本力学性能内容应是（ ）。",
+   o:["抗拉强度、伸长率","抗拉强度、屈服强度、冷弯性能","抗拉强度、屈服强度、伸长率","屈服强度、伸长率、冷弯性能"], a:2},
+  {c:"第2章 材料", q:"对于承受静荷载常温工作环境下的钢屋架，下列说法不正确的是（ ）。",
+   o:["可选择 Q235 钢","可选择 Q345 钢","钢材应有冲击韧性的保证","钢材应有三项基本保证"], a:2},
+  {c:"第2章 材料", q:"钢材的三项主要力学性能为（ ）。",
+   o:["抗拉强度、屈服强度、伸长率","抗拉强度、屈服强度、冷弯","抗拉强度、伸长率、冷弯","屈服强度、伸长率、冷弯"], a:0},
+  {c:"第2章 材料", q:"钢结构设计中钢材的设计强度为（ ）。",
+   o:["强度标准值","钢材屈服点","强度极限值","钢材的强度标准值除以抗力分项系数"], a:3},
+  {c:"第2章 材料", q:"随着钢材厚度的增加，下列说法正确的是（ ）。",
+   o:["钢材的抗拉、抗压、抗弯、抗剪强度均下降","钢材的抗拉、抗压、抗弯、抗剪强度均有所提高","钢材的抗拉、抗压、抗弯强度提高，而抗剪强度下降","视钢号而定"], a:0},
+  {c:"第2章 材料", q:"有四种厚度不等的 Q345 钢板，其中（ ）厚的钢板设计强度最高。",
+   o:["12mm","18mm","25mm","30mm"], a:0},
+  {c:"第2章 材料", q:"下列论述中不正确的是（ ）。",
+   o:["强度和塑性都是钢材的重要指标","钢材的强度指标比塑性指标更重要","工程上塑性指标主要用伸长率表示","同种钢号中，薄板强度高于厚板强度"], a:1},
+  {c:"第2章 材料", q:"钢材内部除含有 Fe、C 外，还含有害元素（ ）。",
+   o:["N、O、S、P","N、O、Si","Mn、O、P","Mn、Ti"], a:0},
+  {c:"第2章 材料", q:"在低温工作（−20℃）的钢结构选择钢材除强度、塑性、冷弯性能指标外，还需（ ）指标。",
+   o:["低温屈服强度","低温抗拉强度","低温冲击韧性","疲劳强度"], a:2},
+  {c:"第2章 材料", q:"影响钢材基本性能的因素是（ ）。",
+   o:["化学成分和应力大小","冶金缺陷和截面形式","应力集中和加荷速度","加工精度和硬化"], a:2},
+  {c:"第2章 材料", q:"最易产生脆性破坏的应力状态是（ ）。",
+   o:["单向压应力状态","三向拉应力状态","二向拉一向压的应力状态","单向拉应力状态"], a:1},
+  {c:"第2章 材料", q:"在多轴应力下，钢材强度的计算标准为（ ）。",
+   o:["主应力达到屈服点","最大剪应力达到屈服点","折算应力达到屈服点","最大拉应力或最大压应力达到屈服点"], a:2},
+  {c:"第2章 材料", q:"钢中硫和氧的含量超过限量时，会使钢材（ ）。",
+   o:["变软","热脆","冷脆","变硬"], a:1},
+
+  /* ---------- 第3章 钢结构的连接 ---------- */
+  {c:"第3章 连接", q:"焊缝连接计算方法分为两类，它们是（ ）。",
+   o:["手工焊缝和自动焊缝","仰焊缝和俯焊缝","对接焊缝和角焊缝","连续焊缝和断续焊缝"], a:2},
+  {c:"第3章 连接", q:"钢结构连接中所使用的焊条应与被连接构件的强度相匹配，通常在被连接构件选用 Q345 时，焊条选用（ ）。",
+   o:["E55","E50","E43","前三种均可"], a:1},
+  {c:"第3章 连接", q:"产生焊接残余应力的主要因素之一是（ ）。",
+   o:["钢材的塑性太低","钢材的弹性模量太高","焊接时热量分布不均","焊缝的厚度太小"], a:2},
+  {c:"第3章 连接", q:"角钢和钢板间用侧焊搭接连接，当角钢肢背与肢尖焊缝的焊脚尺寸和焊缝的长度都等同时，（ ）。",
+   o:["角钢肢背的侧焊缝与角钢肢尖的侧焊缝受力相等","角钢肢尖侧焊缝受力大于角钢肢背的侧焊缝","角钢肢背的侧焊缝受力大于角钢肢尖的侧焊缝","由于角钢肢背和肢尖的侧焊缝受力不相等，因而连接受有弯矩的作用"], a:2},
+  {c:"第3章 连接", q:"在动荷载作用下，侧面角焊缝的计算长度不宜大于（ ）hf。",
+   o:["60","40","80","120"], a:1},
+  {c:"第3章 连接", q:"等肢角钢与钢板相连接时，肢背焊缝的内力分配系数为（ ）。",
+   o:["0.7","0.75","0.65","0.35"], a:0},
+  {c:"第3章 连接", q:"对于直接承受动力荷载的结构，计算正面直角角焊缝时（ ）。",
+   o:["要考虑正面角焊缝强度的提高","要考虑焊缝刚度影响","与侧面角焊缝的计算式相同","取增大系数 βf = 1.22"], a:2},
+  {c:"第3章 连接", q:"直角角焊缝的强度计算公式中，he 是角焊缝的（ ）。",
+   o:["厚度","有效厚度","名义厚度","焊脚尺寸"], a:1},
+  {c:"第3章 连接", q:"焊接结构的疲劳强度的大小与（ ）关系不大。",
+   o:["钢材的种类","应力循环次数","连接的构造细节","残余应力大小"], a:0},
+  {c:"第3章 连接", q:"焊接连接或焊接构件的疲劳性能与（ ）有关。",
+   o:["应力比（最小应力／最大应力）","应力幅","荷载类型","板件厚度"], a:1},
+  {c:"第3章 连接", q:"承受静力荷载的构件，当所用钢材具有良好的塑性时，焊接残余应力并不影响构件的（ ）。",
+   o:["静力强度","刚度","稳定承载力","疲劳强度"], a:0},
+  {c:"第3章 连接", q:"钢结构在搭接连接中，搭接的长度不得小于焊件较小厚度的（ ）。",
+   o:["4 倍，并不得小于 20mm","5 倍，并不得小于 25mm","6 倍，并不得小于 30mm","7 倍，并不得小于 35mm"], a:1},
+  {c:"第3章 连接", q:"单个螺栓的承压承载力中，Nc = d·Σt·fc，其中 Σt 为（ ）。",
+   o:["a+c+e","b+d","max{a+c+e，b+d}","min{a+c+e，b+d}"], a:3},
+  {c:"第3章 连接", q:"每个受剪拉作用的摩擦型高强度螺栓所受的拉力应低于其预拉力的（ ）。",
+   o:["1.0 倍","0.5 倍","0.8 倍","0.7 倍"], a:2},
+  {c:"第3章 连接", q:"承压型高强度螺栓可用于（ ）。",
+   o:["直接承受动力荷载","承受反复荷载作用的结构的连接","冷弯薄壁型钢结构的连接","承受静力荷载或间接承受动力荷载结构的连接"], a:3},
+  {c:"第3章 连接", q:"一个普通剪力螺栓在抗剪连接中的承载力是（ ）。",
+   o:["螺杆的抗剪承载力","被连接构件（板）的承压承载力","前两者中的较大值","A、B 中的较小值"], a:3},
+  {c:"第3章 连接", q:"摩擦型高强度螺栓在杆轴方向受拉的连接计算时，（ ）。",
+   o:["与摩擦面处理方法有关","与摩擦面的数量有关","与螺栓直径有关","与螺栓性能等级无关"], a:2},
+  {c:"第3章 连接", q:"普通螺栓和承压型高强螺栓受剪连接的五种可能破坏形式：Ⅰ螺栓剪断；Ⅱ孔壁承压破坏；Ⅲ板件端部剪坏；Ⅳ板件拉断；Ⅴ螺栓弯曲变形。其中（ ）种形式是通过计算来保证的。",
+   o:["Ⅰ、Ⅱ、Ⅲ","Ⅰ、Ⅱ、Ⅳ","Ⅰ、Ⅱ、Ⅴ","Ⅱ、Ⅲ、Ⅳ"], a:1},
+  {c:"第3章 连接", q:"摩擦型高强度螺栓受拉时，螺栓的抗剪承载力（ ）。",
+   o:["提高","降低","按普通螺栓计算","按承压型高强度螺栓计算"], a:1},
+  {c:"第3章 连接", q:"高强度螺栓的抗拉承载力（ ）。",
+   o:["与作用拉力大小有关","与预拉力大小有关","与连接件表面处理情况有关","与 A、B 和 C 都无关"], a:1},
+  {c:"第3章 连接", q:"剪力螺栓在破坏时，若栓杆细而连接板较厚时易发生（ ）破坏。",
+   o:["栓杆受弯破坏","构件挤压破坏","构件受拉破坏","构件冲剪破坏"], a:0},
+  {c:"第3章 连接", q:"在直接受动力荷载作用的情况下，下列情况中采用（ ）连接方式最为适合。",
+   o:["角焊缝","普通螺栓","对接焊缝","高强螺栓"], a:0},
+  {c:"第3章 连接", q:"采用螺栓连接时，栓杆发生剪断破坏，是因为（ ）。",
+   o:["栓杆较细","钢板较薄","截面削弱过多","边距或栓间距太小"], a:0},
+  {c:"第3章 连接", q:"采用螺栓连接时，构件发生冲剪破坏，是因为（ ）。",
+   o:["栓杆较细","钢板较薄","截面削弱过多","边距或栓间距太小"], a:3},
+  {c:"第3章 连接", q:"摩擦型高强度螺栓连接受剪破坏时，作用剪力超过了（ ）。",
+   o:["螺栓的抗拉强度","连接板件间的摩擦力","连接板件间的毛截面强度","连接板件的孔壁的承压强度"], a:1},
+  {c:"第3章 连接", q:"在抗拉连接中采用摩擦型高强度螺栓或承压型高强度螺栓，承载力设计值（ ）。",
+   o:["是后者大于前者","是前者大于后者","相等","不一定相等"], a:2},
+  {c:"第3章 连接", q:"承压型高强度螺栓抗剪连接，其变形（ ）。",
+   o:["比摩擦型高强度螺栓连接小","比普通螺栓连接大","与普通螺栓连接相同","比摩擦型高强度螺栓连接大"], a:3},
+  {c:"第3章 连接", q:"一般按构造和施工要求，钢板上螺栓的最小允许中心间距为（ ）。",
+   o:["3d","2d","1.2d","1.5d"], a:0},
+  {c:"第3章 连接", q:"在抗剪连接中以及同时承受剪力和杆轴方向拉力的连接中，承压型高强度螺栓的受剪承载力设计值不得大于按摩擦型连接计算的（ ）倍。",
+   o:["1.0","1.2","1.3","1.5"], a:2},
+
+  /* ---------- 第4章 轴心受力构件 ---------- */
+  {c:"第4章 轴心受力", q:"轴心受拉构件按强度极限状态是（ ）。",
+   o:["净截面的平均应力达到钢材的抗拉强度","毛截面的平均应力达到钢材的抗拉强度","净截面的平均应力达到钢材的屈服强度","毛截面的平均应力达到钢材的屈服强度"], a:2},
+  {c:"第4章 轴心受力", q:"实腹式轴心受拉构件计算的内容有（ ）。",
+   o:["强度","强度和整体稳定性","强度、局部稳定和整体稳定","强度、刚度（长细比）"], a:3},
+  {c:"第4章 轴心受力", q:"轴心受力构件的强度计算，一般采用轴力除以净截面面积，这种计算方法对下列哪种连接方式是偏于保守的？（ ）",
+   o:["摩擦型高强度螺栓连接","承压型高强度螺栓连接","普通螺栓连接","铆钉连接"], a:0},
+  {c:"第4章 轴心受力", q:"工字形轴心受压构件，翼缘的局部稳定条件为 b/t ≤ (10+0.1λ)√(235/fy)，其中的 λ 含义为（ ）。",
+   o:["构件最大长细比，且不小于 30、不大于 100","构件最小长细比","最大长细比与最小长细比的平均值","30 或 100"], a:0},
+  {c:"第4章 轴心受力", q:"轴心压杆整体稳定公式 N/(φA) ≤ f 的意义为（ ）。",
+   o:["截面平均应力不超过材料的强度设计值","截面最大应力不超过材料的强度设计值","截面平均应力不超过构件的欧拉临界应力值","构件轴心压力设计值不超过构件稳定极限承载力设计值"], a:3},
+  {c:"第4章 轴心受力", q:"用 Q235 钢和 Q345 钢分别制造一轴心受压柱，其截面和长细比相同，在弹性范围内屈曲时，前者的临界力（ ）后者的临界力。",
+   o:["大于","小于","等于或接近","无法比较"], a:2},
+  {c:"第4章 轴心受力", q:"轴心受压格构式构件在验算其绕虚轴的整体稳定时采用换算长细比，这是因为（ ）。",
+   o:["格构构件的整体稳定承载力高于同截面的实腹构件","考虑强度降低的影响","考虑剪切变形的影响","考虑单支失稳对构件承载力的影响"], a:2},
+  {c:"第4章 轴心受力", q:"为防止钢构件中的板件失稳采取加劲措施，这一做法是为了（ ）。",
+   o:["改变板件的宽厚比","增大截面面积","改变截面上的应力分布状态","增加截面的惯性矩"], a:0},
+  {c:"第4章 轴心受力", q:"为提高轴心压杆的整体稳定，在杆件截面面积不变的情况下，杆件截面的形式应使其面积分布（ ）。",
+   o:["尽可能集中于截面的形心处","尽可能远离形心","任意分布，无影响","尽可能集中于截面的剪切中心"], a:1},
+  {c:"第4章 轴心受力", q:"轴心压杆采用冷弯薄壁型钢或普通型钢，其稳定性计算（ ）。",
+   o:["完全相同","仅稳定系数取值不同","仅面积取值不同","完全不同"], a:1},
+  {c:"第4章 轴心受力", q:"实腹式轴压杆绕 x、y 轴的长细比分别为 λx、λy，对应的稳定系数分别为 φx、φy，若 λx = λy，则（ ）。",
+   o:["φx > φy","φx = φy","φx < φy","需要根据稳定性分类判别"], a:3},
+  {c:"第4章 轴心受力", q:"当缀条采用单角钢时，按轴心压杆验算其承载能力，但必须将设计强度按规范规定乘以折减系数，原因是（ ）。",
+   o:["格构式柱所给的剪力值是近似的","缀条很重要，应提高其安全程度","缀条破坏将引起绕虚轴的整体失稳","单角钢缀条实际为偏心受压构件"], a:3},
+  {c:"第4章 轴心受力", q:"轴心受压柱的柱脚底板厚度是按底板（ ）。",
+   o:["抗弯工作确定的","抗压工作确定的","抗剪工作确定的","抗弯及抗压工作确定的"], a:0},
+  {c:"第4章 轴心受力", q:"确定双肢格构式柱的二肢间距的根据是（ ）。",
+   o:["格构柱所受的最大剪力","绕虚轴和绕实轴两个方向的等稳定条件","单位剪切角","单肢等稳定条件"], a:1},
+  {c:"第4章 轴心受力", q:"轴心受力构件的正常使用极限状态是（ ）。",
+   o:["构件的变形规定","构件的容许长细比","构件的刚度规定","构件的挠度值"], a:1},
+  {c:"第4章 轴心受力", q:"实腹式轴心受压构件应进行（ ）。",
+   o:["强度计算","强度、整体稳定、局部稳定和长细比计算","强度、整体稳定和长细比计算","强度和长细比计算"], a:1},
+  {c:"第4章 轴心受力", q:"轴心受压构件的整体稳定系数 φ，与（ ）等因素有关。",
+   o:["构件截面类别、两端连接构造、长细比","构件截面类别、钢号、长细比","构件截面类别、计算长度系数、长细比","构件截面类别、两个方向的长度、长细比"], a:1},
+  {c:"第4章 轴心受力", q:"在下列因素中，（ ）对压杆的弹性屈曲承载力影响不大。",
+   o:["压杆的残余应力分布","构件的初始几何形状偏差","材料的屈服点变化","荷载的偏心大小"], a:2},
+  {c:"第4章 轴心受力", q:"a 类截面的轴心压杆稳定系数 φ 值最高是由于（ ）。",
+   o:["截面是轧制截面","截面的刚度最大","初弯曲的影响最小","残余应力的影响最小"], a:3},
+  {c:"第4章 轴心受力", q:"对长细比很大的轴压构件，提高其整体稳定性最有效的措施是（ ）。",
+   o:["增加支座约束","提高钢材强度","加大回转半径","减少荷载"], a:0},
+  {c:"第4章 轴心受力", q:"格构式轴心受压柱缀材的计算内力随（ ）的变化而变化。",
+   o:["缀材的横截面积","缀材的种类","柱的计算长度","柱的横截面面积"], a:3},
+  {c:"第4章 轴心受力", q:"规定缀条柱的单肢长细比 λ1 ≤ 0.7λmax，是为了（ ）。",
+   o:["保证整个柱的稳定","使两单肢能共同工作","避免单肢先于整个柱失稳","构造要求"], a:2}
+];
+
+/* ==================================================================
+   状态与逻辑
+   ================================================================== */
+const KEY = "gjg_quiz_v1";        // 旧版存档键（仅用于迁移内置题库进度）
+const BKEY = "gjg_bank_v1";       // 当前使用的题库
+const RKEY = "gjg_banks_v1";      // 题库清单（内置 + 导入过的），供设置里切换
+const SPREFIX = "gjg_state_v1:";  // 每个题库各自的进度：gjg_state_v1:<题库ID>
+let TARGET = 5;                   // 每道题需要答对的次数（可在设置里改）
+const TKEY2 = "gjg_target_v1";
+try{
+  const tv = Number(localStorage.getItem(TKEY2));
+  if(tv >= 1 && tv <= 10) TARGET = Math.round(tv);
+}catch(e){}
+const LETTERS = ["A","B","C","D"];
+
+let BANK_META = loadBankMeta();
+let BANK = BANK_META ? BANK_META.bank : BUILTIN_BANK;   // 当前题库（内置或导入）
+let BANK_ID = BANK_META ? BANK_META.id : "builtin";     // 题库身份，进度按它分别存档
+let N = BANK.length;
+
+let S = loadState(BANK_ID);
+let queue = [];
+let current = -1;
+let locked = false;
+let timer = null;
+
+/* 题库内容指纹：同一份内容无论导入几次，都算同一套题库 */
+function bankHash(list){
+  let h = 5381;
+  const s = list.map(q => q.q + "|" + (q.o || []).join("|") + "|" + q.a).join("\n");
+  for(let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return "b" + h.toString(36) + "x" + list.length;
+}
+
+/* 读取当前题库：优先用导入并保存过的，否则用内置 92 题 */
+function loadBankMeta(){
+  try{
+    const raw = localStorage.getItem(BKEY);
+    if(raw){
+      const v = JSON.parse(raw);
+      if(v && Array.isArray(v.bank) && v.bank.length){
+        return { id: v.id || bankHash(v.bank), label: v.label || "导入题库", bank: v.bank };
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function bankLabel(){ return BANK_META ? BANK_META.label : ""; }
+
+/* ---------- 题库清单（设置里切换用） ---------- */
+function loadRegistry(){
+  try{
+    const raw = localStorage.getItem(RKEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if(Array.isArray(arr)) return arr.filter(x => x && x.id && Array.isArray(x.bank) && x.bank.length);
+  }catch(e){}
+  return [];
+}
+function saveRegistry(arr){
+  try{ localStorage.setItem(RKEY, JSON.stringify(arr)); }catch(e){}
+}
+function regUpsert(meta){
+  const arr = loadRegistry().filter(x => x.id !== meta.id);
+  arr.unshift({ id: meta.id, label: meta.label, bank: meta.bank, at: Date.now() });
+  saveRegistry(arr);
+}
+function regRemove(id){ saveRegistry(loadRegistry().filter(x => x.id !== id)); }
+
+/* 只读某份题库的已通过数（不改当前状态，长度按该题库自己的题量校验） */
+function peekProgress(id, len){
+  try{
+    const raw = localStorage.getItem(SPREFIX + id);
+    if(!raw) return 0;
+    const v = JSON.parse(raw);
+    if(!v || !Array.isArray(v.mastery) || v.mastery.length !== len) return 0;
+    return v.mastery.filter(m => Number(m) >= TARGET).length;
+  }catch(e){ return 0; }
+}
+
+function loadState(id){
+  const base = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:[] };
+  try{
+    let raw = localStorage.getItem(SPREFIX + id);
+    // 老版本只有一份存档，迁移给内置题库，避免升级后进度丢失
+    if(!raw && id === "builtin"){
+      const legacy = localStorage.getItem(KEY);
+      if(legacy){
+        const lv = JSON.parse(legacy);
+        if(lv && Array.isArray(lv.mastery) && lv.mastery.length === N){
+          raw = legacy;
+          try{ localStorage.setItem(SPREFIX + "builtin", legacy); }catch(e){}
+        }
+      }
+    }
+    if(!raw) return base;
+    const v = JSON.parse(raw);
+    if(!v || !Array.isArray(v.mastery) || v.mastery.length !== N) return base;
+    return {
+      mastery: v.mastery.map(x => Math.max(0, Math.min(10, Number(x) || 0))),
+      wrongN: (Array.isArray(v.wrongN) && v.wrongN.length === N)
+        ? v.wrongN.map(x => Math.max(0, Number(x) || 0))
+        : new Array(N).fill(0),
+      answered: Number(v.answered) || 0,
+      correct: Number(v.correct) || 0,
+      startedAt: Number(v.startedAt) || Date.now(),
+      fav: Array.isArray(v.fav) ? [...new Set(v.fav.map(Number).filter(i => i >= 0 && i < N))] : []
+    };
+  }catch(e){ return base; }
+}
+function saveState(){
+  try{ localStorage.setItem(SPREFIX + BANK_ID, JSON.stringify(S)); }catch(e){}
+}
+function passedCount(){ return S.mastery.filter(m => m >= TARGET).length; }
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function buildQueue(){
+  queue = shuffle(BANK.map((_, i) => i).filter(i => S.mastery[i] < TARGET));
+}
+
+/* ---------- 顶栏 ---------- */
+const elTotal = document.getElementById("statTotal");
+const elPass  = document.getElementById("statPass");
+const elProg  = document.getElementById("progBar");
+
+function renderHeader(){
+  const p = passedCount();
+  elTotal.textContent = N;
+  elPass.textContent = p;
+  elProg.style.width = (p / N * 100).toFixed(1) + "%";
+}
+
+/* ---------- 收藏 ---------- */
+const favModal  = document.getElementById("favModal");
+const favListEl = document.getElementById("favList");
+const impModal  = document.getElementById("impModal");
+const impStatEl = document.getElementById("impStat");
+const impListEl = document.getElementById("impList");
+const impApplyBtn = document.getElementById("impApply");
+const impFileEl = document.getElementById("impFile");
+const impDropEl = document.getElementById("impDrop");
+
+function isFav(i){ return S.fav.indexOf(i) >= 0; }
+
+function updateFavBtn(){
+  const b = document.getElementById("favBtn");
+  if(!b) return;
+  const on = current >= 0 && isFav(current);
+  b.classList.toggle("on", on);
+  b.textContent = on ? "★" : "☆";
+  b.title = on ? "取消收藏（快捷键 F）" : "收藏本题（快捷键 F）";
+}
+function renderFavCount(){
+  const n = S.fav.length;
+  const a = document.getElementById("favCount");
+  const c = document.getElementById("favCnt2");
+  if(a) a.textContent = n;
+  if(c) c.textContent = n + " 题";
+}
+function toggleFav(i){
+  if(i < 0) return;
+  const k = S.fav.indexOf(i);
+  if(k >= 0) S.fav.splice(k, 1); else S.fav.push(i);
+  saveState();
+  renderFavCount();
+  updateFavBtn();
+  if(k < 0){
+    const b = document.getElementById("favBtn");
+    if(b){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+  }
+  return k < 0;
+}
+
+function renderFavList(){
+  renderFavCount();
+  if(S.fav.length === 0){
+    favListEl.innerHTML = `<div class="empty"><span>☆</span>收藏本还是空的<br>点题卡右上角的 ☆ 或按键盘 F 就能收进来</div>`;
+    return;
+  }
+  favListEl.innerHTML = "";
+  S.fav.forEach(idx => {
+    const item = BANK[idx];
+    const wrap = document.createElement("div");
+    wrap.className = "favitem";
+    wrap.innerHTML =
+      `<div class="favmain">
+         <div class="favmeta"><span class="chip"></span><span class="m"></span></div>
+         <div class="favq"></div>
+         <div class="fava"></div>
+       </div>
+       <div class="favacts">
+         <button class="mini" type="button" data-act="go">去做这题</button>
+         <button class="mini gold" type="button" data-act="un">取消收藏</button>
+       </div>`;
+    wrap.querySelector(".chip").textContent = item.c;
+    wrap.querySelector(".m").textContent = "掌握 " + Math.min(S.mastery[idx], TARGET) + "/" + TARGET + " 次";
+    wrap.querySelector(".favq").textContent = item.q;
+    wrap.querySelector(".fava").textContent = "正确答案：" + LETTERS[item.a] + "．" + item.o[item.a];
+
+    wrap.addEventListener("click", e => {
+      const act = e.target && e.target.dataset ? e.target.dataset.act : null;
+      if(act === "un"){ toggleFav(idx); renderFavList(); }
+      if(act === "go"){ jumpTo(idx); closeFav(); }
+    });
+    favListEl.appendChild(wrap);
+  });
+}
+
+function openFav(){ favModal.classList.add("open"); renderFavList(); }
+function closeFav(){ favModal.classList.remove("open"); }
+
+function jumpTo(idx){
+  if(reviewMode) leaveReview();  // 从复习里跳去做题 = 退出复习
+  if(current >= 0 && current !== idx){
+    history.push(current);
+    if(!locked && S.mastery[current] < TARGET) requeue(current, queue.length);
+  }
+  delete picks[idx];             // 从收藏本点进来 = 重新做一次
+  current = idx;
+  if(viewQuiz.style.display === "none"){
+    viewDone.style.display = "none";
+    viewQuiz.style.display = "flex";
+  }
+  renderQuestion(1);
+}
+
+/* ---------- 答题 ---------- */
+const elChapter = document.getElementById("chapter");
+const elDots    = document.getElementById("dots");
+const elQ       = document.getElementById("qtext");
+const elOpts    = document.getElementById("options");
+const elFb      = document.getElementById("feedback");
+const viewQuiz  = document.getElementById("quizView");
+const viewDone  = document.getElementById("doneView");
+const rvModal   = document.getElementById("rvModal");
+
+/* ---------- 整体复习（全部通关后，把整本题库按顺序重新做一遍） ---------- */
+let reviewMode = false;
+let reviewIdx = 0;
+let rpicks = {};               // 复习这一轮的作答记录：题号 → 选中项
+let RV = { answered:0, correct:0, wrong:[] };
+
+function startReview(){
+  if(!BANK.length) return;
+  reviewMode = true;
+  reviewIdx = 0;
+  rpicks = {};
+  RV = { answered:0, correct:0, wrong:[] };
+  history = [];
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  viewQuiz.classList.add("reviewmode");
+  current = 0;
+  renderQuestion(0);
+}
+
+function leaveReview(){
+  reviewMode = false;
+  viewQuiz.classList.remove("reviewmode");
+}
+
+function exitReview(){
+  if(!reviewMode) return;
+  finishReview();
+}
+
+function finishReview(){
+  const rv = { answered: RV.answered, correct: RV.correct, wrong: RV.wrong.slice() };
+  leaveReview();
+  showDone();
+  if(!rv.answered){ toast("复习结束"); return; }
+  showRvSummary(rv);
+}
+
+/* 复习结束小结：显示本轮成绩，可把错题一键收进收藏本 */
+function showRvSummary(rv){
+  const acc = Math.round(rv.correct / rv.answered * 100);
+  document.getElementById("rvCnt").textContent = `做了 ${rv.answered} / ${BANK.length} 题`;
+  document.getElementById("rvStat").innerHTML =
+    `<div class="cell"><div class="k">作答</div><div class="v">${rv.answered}</div></div>` +
+    `<div class="cell"><div class="k">答对</div><div class="v">${rv.correct}</div></div>` +
+    `<div class="cell${rv.wrong.length ? " bad" : ""}"><div class="k">答错</div><div class="v">${rv.wrong.length}</div></div>`;
+
+  const listEl = document.getElementById("rvWrong");
+  const actsEl = document.getElementById("rvActs");
+
+  if(!rv.wrong.length){
+    listEl.innerHTML = `<div class="rt">这一轮没有错题，正确率 ${acc}%，状态不错。</div>`;
+    actsEl.innerHTML = `<button class="btn-second" type="button" id="rvOk">好</button>`;
+    document.getElementById("rvOk").addEventListener("click", closeRv);
+  }else{
+    const fresh = rv.wrong.filter(i => !isFav(i));
+    listEl.innerHTML =
+      `<div class="rt">本轮答错的 ${rv.wrong.length} 道题，要不要一起收进收藏本，方便以后专门刷？</div>` +
+      rv.wrong.map(i => `<div class="ri"><span class="ch">${escapeHtml(BANK[i].c)}</span>${escapeHtml(BANK[i].q)}` +
+        `<br><span class="an">答案 ${LETTERS[BANK[i].a]}．${escapeHtml(BANK[i].o[BANK[i].a])}</span></div>`).join("");
+    actsEl.innerHTML =
+      `<button class="btn-primary" type="button" id="rvFavAll"${fresh.length ? "" : " disabled"}>` +
+        `${fresh.length ? `把 ${fresh.length} 道错题加入收藏` : "错题都已在收藏本里"}</button>` +
+      `<button class="btn-second" type="button" id="rvSkip">不用了</button>`;
+
+    const favAll = document.getElementById("rvFavAll");
+    favAll.addEventListener("click", () => {
+      if(favAll.disabled) return;
+      let added = 0;
+      rv.wrong.forEach(i => { if(!isFav(i)){ S.fav.push(i); added++; } });
+      saveState();
+      renderFavCount();
+      updateFavBtn();
+      closeRv();
+      toast(added ? `已把 ${added} 道错题加入收藏本` : "这些题已在收藏本里");
+    });
+    document.getElementById("rvSkip").addEventListener("click", closeRv);
+  }
+
+  rvModal.classList.add("open");
+}
+
+function closeRv(){ rvModal.classList.remove("open"); }
+
+function reviewGo(d){
+  if(!reviewMode) return;
+  const n = reviewIdx + d;
+  if(n < 0){ toast("已经是第一题了"); playAnim(-1); return; }
+  if(n >= BANK.length){ finishReview(); return; }
+  reviewIdx = n;
+  current = n;
+  renderQuestion(d);
+}
+
+function renderDots(qi){
+  const m = Math.min(S.mastery[qi], TARGET);
+  let html = "";
+  for(let i = 0; i < TARGET; i++) html += `<i class="${i < m ? "on" : ""}"></i>`;
+  html += `<span>${m}/${TARGET} 次</span>`;
+  elDots.innerHTML = html;
+}
+
+let history = [];              // 看过的题目顺序，用于「上一题」
+let picks = {};                // 本轮每次作答的记录：题号 → 选中的选项（返回时原样回显）
+
+/* 把题目放回队列（先去掉可能存在的重复，再插到指定间隔处） */
+function requeue(idx, gap){
+  const i = queue.indexOf(idx);
+  if(i >= 0) queue.splice(i, 1);
+  const pos = Math.min(queue.length, Math.max(1, gap));
+  queue.splice(pos, 0, idx);
+}
+
+/* 把某道题渲染到卡片上；若本轮已作答过，则原样回显 */
+function renderQuestion(dir){
+  clearTimeout(timer);
+  if(reviewMode){ renderReview(dir); return; }
+  const item = BANK[current];
+  const answered = Object.prototype.hasOwnProperty.call(picks, current);
+  const pick = answered ? picks[current] : -1;
+
+  elChapter.textContent = item.c;
+  renderDots(current);
+  elQ.textContent = item.q;
+  elFb.innerHTML = "";
+
+  elOpts.innerHTML = "";
+  // 刚渲染的 400ms 内屏蔽 hover 效果，避免鼠标停留导致某条选项颜色发虚
+  elOpts.classList.add("nohover");
+  clearTimeout(elOpts._ht);
+  elOpts._ht = setTimeout(() => elOpts.classList.remove("nohover"), 400);
+
+  item.o.forEach((text, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.innerHTML = `<span class="ltr">${LETTERS[idx]}</span><span class="txt"></span>`;
+    b.querySelector(".txt").textContent = text;
+    b.addEventListener("click", () => answer(idx));
+    elOpts.appendChild(b);
+  });
+
+  if(answered){
+    locked = true;
+    paintOptions(pick);
+    renderFeedback(pick, true);
+  }else{
+    locked = false;
+  }
+
+  updateNav();
+  updateFavBtn();
+  playAnim(dir);
+}
+
+/* 复习卡片：和正常答题一样可以选，只是按顺序把整本题库重做一遍 */
+function renderReview(dir){
+  clearTimeout(timer);
+  const item = BANK[current];
+  const answered = Object.prototype.hasOwnProperty.call(rpicks, current);
+  const pick = answered ? rpicks[current] : -1;
+
+  elChapter.textContent = item.c;
+  elDots.innerHTML = `<span class="revlabel">整体复习 ${current + 1} / ${BANK.length}</span>` +
+    (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
+  elQ.textContent = item.q;
+  elFb.innerHTML = "";
+
+  elOpts.innerHTML = "";
+  elOpts.classList.add("nohover");
+  clearTimeout(elOpts._ht);
+  elOpts._ht = setTimeout(() => elOpts.classList.remove("nohover"), 400);
+  item.o.forEach((text, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.innerHTML = `<span class="ltr">${LETTERS[idx]}</span><span class="txt"></span>`;
+    b.querySelector(".txt").textContent = text;
+    b.addEventListener("click", () => reviewAnswer(idx));
+    elOpts.appendChild(b);
+  });
+
+  if(answered){
+    locked = true;
+    paintOptions(pick);
+    renderReviewFeedback(pick, true);
+  }else{
+    locked = false;
+  }
+
+  updateNav();
+  updateFavBtn();
+  playAnim(dir);
+}
+
+/* 复习里作答：不影响掌握度与已通过数量，只统计这一轮 */
+function reviewAnswer(idx){
+  if(!reviewMode) return;
+  if(locked || current < 0) return;
+  locked = true;
+  clearTimeout(timer);
+
+  const item = BANK[current];
+  const ok = idx === item.a;
+  rpicks[current] = idx;
+  paintOptions(idx);
+
+  RV.answered++;
+  if(ok) RV.correct++;
+  else{
+    if(RV.wrong.indexOf(current) < 0) RV.wrong.push(current);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+    saveState();
+  }
+
+  renderReviewFeedback(idx, false);
+  updateReviewLabel();
+  timer = ok ? setTimeout(goNext, 400) : null;
+}
+
+/* 复习反馈：只说对错和正确答案，不涉及掌握度 */
+function renderReviewFeedback(pick, isRestore){
+  const item = BANK[current];
+  const ok = pick === item.a;
+  if(ok){
+    elFb.innerHTML = `<span class="fb-title ok">✓ 答对了</span>` +
+      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[pick]}．${escapeHtml(item.o[pick])}</span>` : ``) +
+      (isRestore ? `<button class="continue" type="button" id="btnContinue">下一题 →</button>` : ``);
+  }else{
+    elFb.innerHTML = `<span class="fb-title no">✕ 答错了</span>` +
+      `<span class="fb-body">` +
+        (isRestore ? `当时选的是 <b>${LETTERS[pick]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
+        `正确答案：<b>${LETTERS[item.a]}．${escapeHtml(item.o[item.a])}</b>` +
+      `</span>` +
+      `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  }
+  const nb = document.getElementById("btnContinue");
+  if(nb) nb.addEventListener("click", goNext);
+}
+
+function updateReviewLabel(){
+  if(!reviewMode) return;
+  elDots.innerHTML = `<span class="revlabel">整体复习 ${current + 1} / ${BANK.length}</span>` +
+    (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
+}
+
+/* 统一的选项着色，保证同一状态在何时看都是同一套颜色 */
+function paintOptions(pick){
+  const item = BANK[current];
+  elOpts.querySelectorAll(".opt").forEach((b, i) => {
+    b.disabled = true;
+    b.classList.remove("correct", "wrong", "dim");
+    if(i === item.a) b.classList.add("correct");
+    else if(i === pick) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+}
+
+/* 答题反馈文案；isRestore = true 表示是回看已答过的题 */
+function renderFeedback(pick, isRestore){
+  const item = BANK[current];
+  const ok = pick === item.a;
+
+  if(ok){
+    elFb.innerHTML = `<span class="fb-title ok">✓ 答对了</span>` +
+      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[pick]}．${escapeHtml(item.o[pick])}</span>` : ``) +
+      (S.mastery[current] >= TARGET ? `<span class="fb-body">这题已完成 ${TARGET} 次，归档不再出现</span>` : ``) +
+      (isRestore ? `<button class="continue" type="button" id="btnContinue">下一题 →</button>` : ``);
+  }else{
+    elFb.innerHTML = `<span class="fb-title no">✕ 答错了</span>` +
+      `<span class="fb-body">` +
+        (isRestore ? `当时选的是 <b>${LETTERS[pick]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
+        `正确答案：<b>${LETTERS[item.a]}．${escapeHtml(item.o[item.a])}</b>` +
+        (isRestore ? `` : `　本题稍后再出现`) +
+      `</span>` +
+      `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  }
+  const nb = document.getElementById("btnContinue");
+  if(nb) nb.addEventListener("click", goNext);
+}
+
+function playAnim(dir){
+  viewQuiz.classList.remove("anim-next", "anim-prev");
+  if(!dir) return;
+  void viewQuiz.offsetWidth;
+  viewQuiz.classList.add(dir > 0 ? "anim-next" : "anim-prev");
+}
+
+/* 下一题（未作答就翻过去，题目仍在队列里，稍后再出现） */
+function goNext(){
+  clearTimeout(timer);
+  if(reviewMode){ reviewGo(1); return; }
+  if(current >= 0){
+    history.push(current);
+    if(!locked && S.mastery[current] < TARGET) requeue(current, queue.length);
+  }
+  if(queue.length === 0) buildQueue();
+  if(queue.length === 0){ showDone(); return; }
+  current = queue.shift();
+  delete picks[current];        // 从队列里抽出来 = 新的一次作答机会
+  renderQuestion(1);
+}
+
+/* 上一题 */
+function goPrev(){
+  clearTimeout(timer);
+  if(reviewMode){ reviewGo(-1); return; }
+  if(current >= 0 && S.mastery[current] < TARGET) requeue(current, queue.length);
+  if(history.length === 0){ toast("已经是第一题了"); playAnim(-1); return; }
+  if(viewQuiz.style.display === "none"){
+    viewDone.style.display = "none";
+    viewQuiz.style.display = "flex";
+  }
+  current = history.pop();
+  renderQuestion(-1);
+}
+
+function updateNav(){
+  const bp = document.getElementById("btnPrev");
+  const bn = document.getElementById("btnNext");
+  if(bp) bp.disabled = reviewMode ? reviewIdx === 0 : history.length === 0;
+  if(bn) bn.disabled = false;
+}
+
+function answer(idx){
+  if(reviewMode) return;
+  if(locked || current < 0) return;
+  locked = true;
+  clearTimeout(timer);
+
+  const item = BANK[current];
+  const ok = idx === item.a;
+
+  picks[current] = idx;         // 记下这次的选择，返回上一题时原样回显
+  paintOptions(idx);
+
+  S.answered++;
+  if(ok){
+    S.correct++;
+    S.mastery[current] = Math.min(10, S.mastery[current] + 1);
+  }else{
+    S.mastery[current] = Math.max(0, S.mastery[current] - 1);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+  }
+  renderDots(current);
+  renderFeedback(idx, false);
+
+  saveState();
+  renderHeader();
+  bumpDaily(1);                 // 记一笔今日答题数（签到页的任务进度）
+
+  // 重新排入队列：答对间隔更远，答错很快回来
+  if(S.mastery[current] < TARGET){
+    requeue(current, ok ? 7 + Math.floor(Math.random() * 4) : 3);
+  }
+
+  // 答对：短暂停顿后自动下一题；答错：停在本题看正确答案，由用户点「下一题 →」继续
+  timer = ok ? setTimeout(goNext, 400) : null;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------- 完成页 ---------- */
+function showDone(){
+  leaveReview();
+  viewQuiz.style.display = "none";
+  viewDone.style.display = "flex";
+  const mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000));
+  document.getElementById("doneTotal").textContent = N;
+  document.getElementById("doneAnswered").textContent = S.answered;
+  document.getElementById("doneAcc").textContent =
+    (S.answered ? Math.round(S.correct / S.answered * 100) : 100) + "%";
+  document.getElementById("doneSub").textContent =
+    `${N} 道题每题答对 ${TARGET} 次，全部归档完成。本机累计作答 ${S.answered} 次，用时约 ${mins} 分钟。`;
+  renderHeader();
+}
+
+function resetAll(){
+  leaveReview();
+  S = { mastery:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:S.fav.slice() };
+  saveState();
+  queue = [];
+  history = [];
+  picks = {};
+  current = -1;
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  renderHeader();
+  goNext();
+}
+
+/* ---------- 提示气泡 ---------- */
+const elToast = document.getElementById("toast");
+let toastTimer = null;
+function toast(msg){
+  elToast.textContent = msg;
+  elToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove("show"), 1200);
+}
+
+/* ---------- 按钮 / 键盘 ---------- */
+document.getElementById("btnPrev").addEventListener("click", goPrev);
+document.getElementById("btnNext").addEventListener("click", goNext);
+document.getElementById("favBtn").addEventListener("click", () => toggleFav(current));
+document.getElementById("btnFav").addEventListener("click", openFav);
+document.getElementById("favClose").addEventListener("click", closeFav);
+document.getElementById("favMask").addEventListener("click", closeFav);
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  if(confirm("确定要清空【当前题库】的掌握进度，从第 1 题重新开始吗？（收藏本会保留，其他题库的进度不受影响）")) resetAll();
+});
+document.getElementById("btnAgain").addEventListener("click", resetAll);
+document.getElementById("btnReview").addEventListener("click", startReview);
+document.getElementById("btnExitReview").addEventListener("click", exitReview);
+document.getElementById("rvClose").addEventListener("click", closeRv);
+document.getElementById("rvMask").addEventListener("click", closeRv);
+
+/* ---------- 导入文档 ---------- */
+document.getElementById("btnImport").addEventListener("click", () => { closeSet(); openImp(); });
+document.getElementById("btnReset2").addEventListener("click", () => document.getElementById("btnReset").click());
+document.getElementById("impClose").addEventListener("click", closeImp);
+document.getElementById("impMask").addEventListener("click", closeImp);
+document.getElementById("impCopy").addEventListener("click", e => {
+  e.preventDefault();
+  copyPrompt();
+});
+impDropEl.addEventListener("click", () => impFileEl.click());
+impFileEl.addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  handleImpFile(f);
+  e.target.value = "";
+});
+["dragenter", "dragover"].forEach(ev => impDropEl.addEventListener(ev, e => {
+  e.preventDefault(); impDropEl.classList.add("over");
+}));
+["dragleave", "drop"].forEach(ev => impDropEl.addEventListener(ev, e => {
+  e.preventDefault(); impDropEl.classList.remove("over");
+}));
+impDropEl.addEventListener("drop", e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  handleImpFile(f);
+});
+impApplyBtn.addEventListener("click", () => {
+  if(!pendingBank || !pendingBank.length) return;
+  applyBank(pendingBank, pendingLabel);
+  closeImp();
+});
+document.getElementById("impResetBank").addEventListener("click", () => {
+  pendingBank = null;
+  impApplyBtn.disabled = true;
+  applyBank(BUILTIN_BANK.slice(), "内置题库", true);
+  closeImp();
+});
+
+document.addEventListener("keydown", e => {
+  const tn = (e.target && e.target.tagName) || "";
+  if(tn === "INPUT" || tn === "TEXTAREA") return;   // 正在输入（改名 / 取色）时不抢键盘
+  if(e.key === "Escape" && impModal.classList.contains("open")){ closeImp(); return; }
+  if(e.key === "Escape" && favModal.classList.contains("open")){ closeFav(); return; }
+  if(e.key === "Escape" && rvModal.classList.contains("open")){ closeRv(); return; }
+  if(e.key === "Escape" && curTab === "set"){ showTab("quiz"); return; }
+  if(rvModal.classList.contains("open")) return;
+  if(curTab === "set") return;
+  if(impModal.classList.contains("open")) return;
+  if(viewQuiz.style.display === "none") return;
+  if(reviewMode && e.key === "Escape"){ e.preventDefault(); exitReview(); return; }
+  if(e.key === "ArrowRight"){ e.preventDefault(); goNext(); return; }
+  if(e.key === "ArrowLeft"){ e.preventDefault(); goPrev(); return; }
+  if(e.key === "Enter" && (locked || reviewMode)){ e.preventDefault(); goNext(); return; }
+  const k = (e.key || "").toUpperCase();
+  if(k === "F"){ e.preventDefault(); toggleFav(current); return; }
+  const map = {"1":0,"2":1,"3":2,"4":3,"A":0,"B":1,"C":2,"D":3};
+  if(k in map && !locked && !favModal.classList.contains("open")){
+    if(viewQuiz.classList.contains("reviewmode")) reviewAnswer(map[k]); else answer(map[k]);
+  }
+});
+
+/* ---------- 左右滑动 ---------- */
+(function initSwipe(){
+  const el = document.getElementById("quizView");
+  const THRESHOLD = 55;
+
+  // 触屏
+  let tx = 0, ty = 0, tt = 0;
+  el.addEventListener("touchstart", e => {
+    if(e.touches.length !== 1) return;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    tt = Date.now();
+  }, { passive: true });
+
+  el.addEventListener("touchend", e => {
+    if(!e.changedTouches || !e.changedTouches.length) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - tx;
+    const dy = t.clientY - ty;
+    if(Date.now() - tt > 900) return;
+    if(Math.abs(dx) < THRESHOLD || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    if(dx < 0) goNext(); else goPrev();
+  }, { passive: true });
+
+  // 鼠标拖拽（触控板 / 电脑上也能拖）
+  let mx = 0, my = 0, dragging = false;
+  el.addEventListener("pointerdown", e => {
+    if(e.pointerType !== "mouse" || e.button !== 0) return;
+    mx = e.clientX; my = e.clientY; dragging = true;
+  });
+  el.addEventListener("pointerup", e => {
+    if(!dragging) return;
+    dragging = false;
+    const dx = e.clientX - mx;
+    const dy = e.clientY - my;
+    if(Math.abs(dx) < 110 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if(dx < 0) goNext(); else goPrev();
+  });
+})();
+
+/* ==================================================================
+   导入文档 → 生成新题库
+   ================================================================== */
+let pendingBank  = null;
+let pendingLabel = "";
+
+/* 需要时再加载 JSZip（解析 .docx 用） */
+function ensureJSZip(){
+  if(window.JSZip) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("解析库加载失败，请检查网络；或把文档另存为 .txt 再导入"));
+    document.head.appendChild(s);
+  });
+}
+
+function docxXmlToText(xml){
+  return xml
+    .replace(/<\/w:p>/g, "\n")
+    .replace(/<w:tab[^>]*\/>/g, "\t")
+    .replace(/<w:br[^>]*\/>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+async function readDocFile(file){
+  const name = (file.name || "").toLowerCase();
+  if(name.endsWith(".doc")){
+    throw new Error("不支持旧版 .doc，请在 Word 里另存为 .docx 或 .txt 后再导入");
+  }
+  if(name.endsWith(".docx")){
+    await ensureJSZip();
+    const buf = await file.arrayBuffer();
+    const zip = await JSZip.loadAsync(buf);
+    const entry = zip.file("word/document.xml");
+    if(!entry) throw new Error("这个 .docx 里没找到正文，可能不是 Word 文档");
+    return docxXmlToText(await entry.async("string"));
+  }
+  return await file.text();
+}
+
+/* 从一段文字里拆出「题干 + A/B/C/D 选项」 */
+function splitStemOptions(text){
+  const s = text.replace(/\n/g, " ").replace(/[ \t]{2,}/g, "  ");
+  const re = /(^|[\s、，,；;：:（(])([A-D])\s*([、.．)）:：])/g;
+  const marks = [];
+  let m;
+  while((m = re.exec(s))){
+    marks.push({ letter: m[2], start: m.index + m[1].length, end: m.index + m[0].length });
+  }
+  if(marks.length < 2) return null;
+
+  // 找出最长的「字母严格递增」连续段 → 这一段就是选项区
+  let best = null;
+  for(let i = 0; i < marks.length; i++){
+    let len = 1, j = i;
+    while(j + 1 < marks.length && marks[j + 1].letter > marks[j].letter){ len++; j++; }
+    if(len < 2) continue;
+    const cand = { i, len, startsA: marks[i].letter === "A" };
+    if(!best || cand.len > best.len || (cand.len === best.len && cand.startsA && !best.startsA)) best = cand;
+  }
+  if(!best) return null;
+
+  const run = [marks[best.i]];
+  let k = best.i;
+  while(k + 1 < marks.length && marks[k + 1].letter > marks[k].letter){ k++; run.push(marks[k]); }
+
+  const stem = s.slice(0, run[0].start).trim();
+  const opts = {};
+  run.forEach((mk, i) => {
+    const end = (i + 1 < run.length) ? run[i + 1].start : s.length;
+    opts[mk.letter] = s.slice(mk.end, end).replace(/\s+/g, " ").trim();
+  });
+  return { stem, opts };
+}
+
+/* 从题干里找正确答案 */
+function pickAnswer(stem){
+  const paren = stem.match(/[（(]\s*([A-Da-d])\s*[）)]/);
+  if(paren) return { letter: paren[1].toUpperCase(), index: paren.index, raw: paren[0] };
+  const tail = stem.match(/答\s*案\s*[：:]\s*([A-Da-d])/);
+  if(tail) return { letter: tail[1].toUpperCase(), index: -1, raw: tail[0] };
+  return null;
+}
+
+/* 解析整篇文档 */
+function parseQuestions(raw){
+  const text = String(raw)
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u00a0\u3000]/g, "  ");
+  const lines = text.split("\n").map(l => l.trim()).filter(l => l.length);
+
+  const blocks = [];
+  let chapter = "未分类";
+  let cur = null;
+
+  for(const line of lines){
+    if(/^第\s*[一二三四五六七八九十百零\d]{1,4}\s*章/.test(line) && line.length <= 32){
+      chapter = line.replace(/\s+/g, " ").slice(0, 14);
+      continue;
+    }
+    if(/^[一二三四五六七八九十]{1,3}\s*[、.．]/.test(line)) continue;      // 一、选择题 / 二、填空题
+    if(/^[（(]\s*\d+\s*[）)]/.test(line)) continue;                       // 小题编号 (1) (2)
+
+    const qm = line.match(/^(\d{1,3})\s*[、.．)）]\s*(.+)$/);
+    if(qm){
+      if(cur) blocks.push(cur);
+      cur = { chapter, text: qm[2] };
+      continue;
+    }
+    if(cur) cur.text += "\n" + line;
+  }
+  if(cur) blocks.push(cur);
+
+  const questions = [];
+  const seen = new Set();
+  let noAnswer = 0, badOpt = 0, dup = 0, needFig = 0;
+
+  for(const b of blocks){
+    const sp = splitStemOptions(b.text);
+    if(!sp){ badOpt++; continue; }
+    const letters = Object.keys(sp.opts).filter(l => "ABCD".includes(l)).sort().slice(0, 4);
+    if(letters.length < 2){ badOpt++; continue; }
+    if(letters.some(l => !sp.opts[l] || sp.opts[l].length < 2)){ badOpt++; continue; }
+
+    const ans = pickAnswer(sp.stem);
+    if(!ans){ noAnswer++; continue; }
+    const ansLetter = ans.letter;
+    if(!letters.includes(ansLetter)){ noAnswer++; continue; }
+
+    let stem = sp.stem;
+    if(ans.index >= 0){
+      stem = stem.slice(0, ans.index) + "（ ）" + stem.slice(ans.index + ans.raw.length);
+    }else{
+      stem = stem.replace(ans.raw, "");
+    }
+    stem = stem.replace(/\s+/g, " ").trim();
+    if(stem.length < 4){ badOpt++; continue; }
+    if(/(下图|上图|图示|如图所示|如下图所示|如下图|见图)/.test(stem)){ needFig++; continue; }
+
+    const o = letters.map(l => sp.opts[l]);
+    const key = stem + "|" + o.join("|");
+    if(seen.has(key)){ dup++; continue; }
+    seen.add(key);
+
+    questions.push({ c: b.chapter || "未分类", q: stem, o, a: letters.indexOf(ansLetter) });
+  }
+
+  return { questions, noAnswer, badOpt, dup, needFig, chapters: new Set(questions.map(q => q.c)).size };
+}
+
+function impStatus(html){ impStatEl.innerHTML = html; }
+
+function renderPreview(list){
+  impListEl.innerHTML = "";
+  list.slice(0, 6).forEach(item => {
+    const d = document.createElement("div");
+    d.className = "impitem";
+    const q = document.createElement("div"); q.className = "iq"; q.textContent = item.q;
+    const a = document.createElement("div"); a.className = "ia";
+    a.textContent = "正确答案：" + LETTERS[item.a] + "．" + item.o[item.a];
+    const o = document.createElement("div"); o.className = "io";
+    o.textContent = item.o.map((t, i) => LETTERS[i] + "．" + t).join("　");
+    d.appendChild(q); d.appendChild(a); d.appendChild(o);
+    impListEl.appendChild(d);
+  });
+}
+
+async function handleImpFile(file){
+  if(!file) return;
+  pendingBank = null;
+  impApplyBtn.disabled = true;
+  impListEl.innerHTML = "";
+  impStatus(`正在读取「${escapeHtml(file.name)}」…`);
+  try{
+    const raw = await readDocFile(file);
+    const res = parseQuestions(raw);
+    const n = res.questions.length;
+    if(n === 0){
+      impStatus(`<span class="bad">没识别出可用题目。</span>检查一下：每道题要有 A–D 选项，并在题干括号里写出正确答案，例如「…（ B ）」。`);
+      return;
+    }
+    pendingBank = res.questions;
+    pendingLabel = file.name.replace(/\.(docx|txt|md)$/i, "").slice(0, 20);
+    impStatus(
+      `识别到 <b>${n}</b> 道题，分属 ${res.chapters} 个章节。` +
+      `已跳过：无答案 ${res.noAnswer} 道、选项不完整 ${res.badOpt} 道` +
+      (res.needFig ? `、需配图 ${res.needFig} 道` : ``) +
+      (res.dup ? `、重复 ${res.dup} 道` : ``) + `。`
+    );
+    renderPreview(res.questions);
+    impApplyBtn.disabled = false;
+  }catch(err){
+    impStatus(`<span class="bad">读取失败：${escapeHtml(err.message || String(err))}</span>`);
+  }
+}
+
+/* 切换题库：进度按题库身份分别存档，切回来能接着刷 */
+function updateBankLabel(){
+  const sub = document.getElementById("brandSub");
+  if(!sub) return;
+  const lb = (BANK_META && BANK_META.id !== "builtin") ? BANK_META.label : "";
+  sub.textContent = lb ? `题库：${lb} · 每题答对 ${TARGET} 次归档` : `每道题答对 ${TARGET} 次即通关归档`;
+}
+
+function applyBank(list, label, isBuiltin){
+  const id = isBuiltin ? "builtin" : bankHash(list);
+  saveState();                       // 先把当前题库的进度落盘
+  const prevPass = passedCount();
+
+  BANK = list;
+  N = BANK.length;
+  BANK_ID = id;
+  BANK_META = isBuiltin ? { id, label: "内置题库", bank: list } : { id, label: label || "导入题库", bank: list };
+
+  try{
+    if(isBuiltin){
+      localStorage.removeItem(BKEY);   // 内置题库不写题库记录，下次打开默认用它
+    }else{
+      localStorage.setItem(BKEY, JSON.stringify({ id, label: BANK_META.label, bank: list, at: Date.now() }));
+      regUpsert(BANK_META);            // 导入的题库都进清单，之后可在设置里切回
+    }
+  }catch(e){}
+
+  S = loadState(id);                 // 该题库自己的进度（有就接着刷）
+  clearTimeout(timer);
+  queue = []; history = []; picks = {}; current = -1; locked = false;
+  leaveReview();
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  renderHeader();
+  renderFavCount();
+  updateBankLabel();
+  buildQueue();
+  goNext();
+
+  const pass = passedCount();
+  const name = BANK_META.label;
+  setTimeout(() => toast(pass > 0
+    ? `已切到「${name}」：${N} 题，已通过 ${pass}（原题库进度 ${prevPass} 已保存）`
+    : `已切到「${name}」：${N} 题，从头开始`), 60);
+}
+
+function openImp(){
+  impModal.classList.add("open");
+  impStatEl.innerHTML = "";
+  impListEl.innerHTML = "";
+  pendingBank = null;
+  pendingLabel = "";
+  impApplyBtn.disabled = true;
+}
+function closeImp(){ impModal.classList.remove("open"); }
+
+/* 复制「AI 整理提示词」 */
+function selectPrompt(el){
+  try{
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return true;
+  }catch(e){ return false; }
+}
+
+function copyPrompt(){
+  const el = document.getElementById("impPrompt");
+  const txt = (el ? el.textContent : "").trim();
+  const ok = () => toast("提示词已复制，粘贴给任意 AI 即可");
+  const manual = () => {
+    if(selectPrompt(el)) toast("已选中提示词，按 Ctrl+C（Mac 为 ⌘C）复制");
+    else toast("请手动选中提示词后复制");
+  };
+  const fallback = () => {
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      let done = false;
+      try{ done = document.execCommand("copy"); }catch(e){ done = false; }
+      ta.remove();
+      done ? ok() : manual();
+    }catch(err){ manual(); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+  }else{
+    fallback();
+  }
+}
+
+/* ==================================================================
+   主题色 / 背景图
+   ================================================================== */
+const TKEY = "gjg_theme_v1";   // {accent:"#1f6f5c", bg:"#f6f4ef"}
+const GKEY = "gjg_bg_v1";      // {img:"data:image/jpeg;base64,...", op:35}
+// 主题 = 主色 + 页面底色 + 两团背景光晕，12 套
+const THEMES = [
+  { n:"松绿",   c:"#1f6f5c", bg:"#f6f4ef", g1:"#e9efe9", g2:"#f3ecdf" },
+  { n:"靛蓝",   c:"#2b5ea8", bg:"#f4f6fa", g1:"#e4ecf8", g2:"#eef2f9" },
+  { n:"雾紫",   c:"#6a5a9e", bg:"#f7f5fa", g1:"#eee9f6", g2:"#f3eef8" },
+  { n:"赤陶",   c:"#b0553a", bg:"#faf5f1", g1:"#f7e7df", g2:"#f9efe7" },
+  { n:"石墨",   c:"#2f3946", bg:"#f3f4f6", g1:"#e6e9ee", g2:"#eff1f4" },
+  { n:"玫红",   c:"#a8456a", bg:"#fbf4f6", g1:"#f8e7ee", g2:"#fbeef3" },
+  { n:"湖青",   c:"#2f7d86", bg:"#f2f7f7", g1:"#e2f0f0", g2:"#ecf5f4" },
+  { n:"琥珀",   c:"#a1731c", bg:"#fbf7ee", g1:"#f6ecda", g2:"#faf3e3" },
+  { n:"橄榄",   c:"#6b7b2b", bg:"#f7f8ee", g1:"#eef1da", g2:"#f5f6e6" },
+  { n:"天蓝",   c:"#2f7fc1", bg:"#f3f7fb", g1:"#e2eefa", g2:"#edf4fb" },
+  { n:"葡萄紫", c:"#8a3f7a", bg:"#f9f4f8", g1:"#f5e7f1", g2:"#f9eef6" },
+  { n:"朱红",   c:"#c0392b", bg:"#fbf4f3", g1:"#f9e6e3", g2:"#fbecea" }
+];
+let THEME = "#1f6f5c";
+let THEME_BG = "#f6f4ef";
+let BG_IMG = "";
+
+function hex2rgb(h){
+  h = String(h).replace("#","");
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const n = parseInt(h, 16);
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function rgb2hex(r,g,b){
+  const f = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,"0");
+  return "#" + f(r) + f(g) + f(b);
+}
+/* 把 a 往 b 混 t（0~1），用来从主色派生浅色 */
+function mixColor(a, b, t){
+  const A = hex2rgb(a), B = hex2rgb(b);
+  return rgb2hex(A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t);
+}
+
+function findTheme(c){
+  c = String(c || "").toLowerCase();
+  return THEMES.filter(x => x.c.toLowerCase() === c)[0] || null;
+}
+
+function applyTheme(base, save){
+  const t = findTheme(base);
+  THEME = base;
+  THEME_BG = t ? t.bg : THEME_BG;
+  const st = document.documentElement.style;
+  st.setProperty("--accent", base);
+  st.setProperty("--accent-2", mixColor(base, "#ffffff", .16));
+  st.setProperty("--accent-soft", mixColor(base, "#ffffff", .90));
+  st.setProperty("--accent-line", mixColor(base, "#ffffff", .74));
+  st.setProperty("--accent-line2", mixColor(base, "#ffffff", .62));
+  st.setProperty("--accent-ink", mixColor(base, "#000000", .22));
+  /* 主题底色：没选过的自定义主色就沿用当前底色，别把背景刷成白的 */
+  st.setProperty("--bg", THEME_BG);
+  st.setProperty("--bg-glow1", t ? t.g1 : mixColor(base, "#ffffff", .88));
+  st.setProperty("--bg-glow2", t ? t.g2 : "#f6f1e7");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", base);
+  const tsub = document.getElementById("accThemeSub");
+  if(tsub) tsub.textContent = t ? t.n : "自定义";
+  if(save !== false){
+    try{ localStorage.setItem(TKEY, JSON.stringify({ accent: base, bg: THEME_BG })); }catch(e){}
+  }
+  renderSwatches();
+}
+
+function renderSwatches(){
+  const box = document.getElementById("setThemeGrid");
+  if(!box) return;
+  box.innerHTML = THEMES.map(t => {
+    const on = t.c.toLowerCase() === String(THEME).toLowerCase();
+    return `<button class="thcard${on ? " on" : ""}" type="button" data-c="${t.c}"`
+      + ` aria-label="主题 ${t.n}" style="background:${t.bg}">`
+      + `<span class="thprev" style="background:linear-gradient(135deg,${t.g1},${t.g2})">`
+      + `<i class="dot" style="background:${t.c}"></i>`
+      + `<i class="bar" style="background:${mixColor(t.c, "#ffffff", .55)}"></i>`
+      + `</span><span class="thname">${t.n}</span></button>`;
+  }).join("");
+
+  box.querySelectorAll(".thcard").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.c)));
+  const c = document.getElementById("swCustom");
+  if(c){
+    c.value = THEME;
+    c.addEventListener("input", () => applyTheme(c.value));
+  }
+}
+
+function applyBg(img, op, save){
+  BG_IMG = img || "";
+  const layer = document.getElementById("bgLayer");
+  const o = Math.max(0, Math.min(100, Number(op) || 0));
+  if(layer){
+    if(BG_IMG){ layer.style.backgroundImage = 'url("' + BG_IMG + '")'; layer.style.display = "block"; }
+    else { layer.style.backgroundImage = "none"; layer.style.display = "none"; }
+  }
+  document.documentElement.style.setProperty("--bg-op", (o/100).toFixed(2));
+
+  const sl = document.getElementById("bgOp");
+  const txt = document.getElementById("bgOpTxt");
+  const prev = document.getElementById("bgPrev");
+  if(sl) sl.value = o;
+  if(txt) txt.textContent = o + "%";
+  const bs = document.getElementById("accBgSub");
+  if(bs) bs.textContent = BG_IMG ? `已设置背景图 · 透明度 ${o}%` : "默认浅米色渐变";
+  if(prev){
+    if(BG_IMG){ prev.style.backgroundImage = 'url("' + BG_IMG + '")'; prev.textContent = ""; }
+    else { prev.style.backgroundImage = "none"; prev.textContent = "还没有选背景图，默认是浅米色渐变"; }
+  }
+  if(save !== false){
+    try{ localStorage.setItem(GKEY, JSON.stringify({ img: BG_IMG, op: o })); }
+    catch(e){ toast("图片太大，没保存住，换一张小一点的试试"); }
+  }
+}
+
+/* 选中的图片先压到最大 1600px 再存，避免塞爆 localStorage */
+function handleBgFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast("请选择图片文件"); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const MAX = 1600;
+      let w = im.naturalWidth, h = im.naturalHeight;
+      const k = Math.min(1, MAX / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(im, 0, 0, w, h);
+      let url = "";
+      try{ url = cv.toDataURL("image/jpeg", .82); }catch(e){ url = ""; }
+      if(!url){ toast("这张图读不出来，换一张试试"); return; }
+      const op = Number(document.getElementById("bgOp").value) || 35;
+      applyBg(url, op);
+      toast("背景已换好，可拖动滑块调透明度");
+    };
+    im.onerror = () => toast("这张图读不出来，换一张试试");
+    im.src = rd.result;
+  };
+  rd.onerror = () => toast("文件读取失败");
+  rd.readAsDataURL(file);
+}
+
+function initAppearance(){
+  try{
+    const t = JSON.parse(localStorage.getItem(TKEY) || "null");
+    if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.accent || "")) THEME = t.accent;
+    if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.bg || "")) THEME_BG = t.bg;
+  }catch(e){}
+  applyTheme(THEME, false);
+
+  let op = 35;
+  try{
+    const g = JSON.parse(localStorage.getItem(GKEY) || "null");
+    if(g){ if(g.img) BG_IMG = g.img; if(typeof g.op === "number") op = g.op; }
+  }catch(e){}
+  applyBg(BG_IMG, op, false);
+
+  document.getElementById("bgPick").addEventListener("click", () => document.getElementById("bgFile").click());
+  document.getElementById("bgFile").addEventListener("change", e => {
+    handleBgFile(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("bgClear").addEventListener("click", () => {
+    const op = Number(document.getElementById("bgOp").value) || 35;
+    applyBg("", op);
+    toast("已恢复默认背景");
+  });
+  document.getElementById("bgOp").addEventListener("input", e => {
+    applyBg(BG_IMG, e.target.value);
+  });
+}
+
+/* ---------- 通关次数 ---------- */
+function renderTarget(){
+  const box = document.getElementById("setTarget");
+  if(!box) return;
+  box.innerHTML = Array.from({length:10}, (_,i) => i+1).map(n =>
+    `<button class="tgb${n === TARGET ? " on" : ""}" type="button" data-t="${n}">${n} 次</button>`
+  ).join("");
+  box.querySelectorAll(".tgb").forEach(b => b.addEventListener("click", () => setTarget(Number(b.dataset.t))));
+  const sub = document.getElementById("accTargetSub");
+  if(sub) sub.textContent = `每题答对 ${TARGET} 次算通关`;
+}
+
+function setTarget(n){
+  n = Math.max(1, Math.min(10, Math.round(n)));
+  if(n === TARGET){ renderTarget(); return; }
+  TARGET = n;
+  try{ localStorage.setItem(TKEY2, String(n)); }catch(e){}
+  saveState();
+
+  renderTarget();
+  renderHeader();
+  updateBankLabel();
+  renderFavCount();
+  if(document.getElementById("favModal").classList.contains("open")) renderFavList();
+  if(curTab === "set") renderSet();
+
+  if(reviewMode){ renderQuestion(0); return; }   // 复习中只更新标签
+
+  const pass = passedCount();
+  if(viewDone.style.display !== "none"){
+    if(pass < N){ leaveReview(); viewDone.style.display = "none"; viewQuiz.style.display = "flex"; queue = []; buildQueue(); goNext(); }
+    return;
+  }
+  queue = []; history = []; picks = {};
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  buildQueue();
+  goNext();
+  toast(`通关标准已改成每题答对 ${TARGET} 次，进度按新标准重新计算`);
+}
+
+/* ==================================================================
+   个人信息（头像 / 昵称）
+   ================================================================== */
+const UKEY = "gjg_user_v1";      // {name:"…", avatar:"data:image/jpeg;base64,…"}
+const HKEY = "gjg_hello_v1";     // "1" = 首次引导已经出现过
+const TOURKEY = "gjg_tour_v1";   // "1" = 新手指引已经走过
+const EKEY = "gjg_entry_v1";     // 默认进入的题库 id
+const DEFAULT_NAME = "胡罗贝";
+let USER = { name:DEFAULT_NAME, avatar:"" };
+
+/* 默认头像：纯黑圆 + 名字首字（白字） */
+function paintCircle(el, name){
+  if(!el) return;
+  if(USER.avatar){
+    el.classList.add("avatar");
+    el.style.backgroundImage = 'url("' + USER.avatar + '")';
+    el.style.backgroundColor = "#141414";
+    el.textContent = "";
+  }else{
+    el.classList.remove("avatar");
+    el.style.backgroundImage = "none";
+    el.style.backgroundColor = "#141414";
+    el.textContent = userInitial(name);
+  }
+}
+
+function userInitial(name){
+  const s = String(name || "").trim();
+  return s ? s.slice(0,1) : "钢";
+}
+
+function paintUser(){
+  const nameEl = document.getElementById("userName");
+  if(nameEl) nameEl.textContent = USER.name || DEFAULT_NAME;
+  paintCircle(document.getElementById("userAva"), USER.name);
+  paintCircle(document.getElementById("setAva"), USER.name);
+  paintCircle(document.getElementById("hAva"), USER.name);
+  const sName = document.getElementById("setName");
+  if(sName && sName.value !== USER.name) sName.value = USER.name;
+}
+
+function saveUser(){
+  try{ localStorage.setItem(UKEY, JSON.stringify(USER)); }catch(e){}
+}
+
+function setUserName(v){
+  const nm = String(v || "").trim().replace(/\s+/g, " ").slice(0, 12);
+  if(!nm) return false;
+  USER.name = nm;
+  saveUser();
+  paintUser();
+  return true;
+}
+
+/* 头像：居中裁成正方形，缩到 240px 再存 */
+function handleAvatarFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast("请选择图片文件"); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const SZ = 240;
+      const side = Math.min(im.naturalWidth, im.naturalHeight);
+      const sx = (im.naturalWidth - side) / 2;
+      const sy = (im.naturalHeight - side) / 2;
+      const cv = document.createElement("canvas");
+      cv.width = SZ; cv.height = SZ;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(im, sx, sy, side, side, 0, 0, SZ, SZ);
+      let url = "";
+      try{ url = cv.toDataURL("image/jpeg", .85); }catch(e){ url = ""; }
+      if(!url){ toast("这张图读不出来，换一张试试"); return; }
+      USER.avatar = url;
+      try{ saveUser(); }catch(e){ toast("图片太大，没存住"); }
+      paintUser();
+      toast("头像已更新");
+    };
+    im.onerror = () => toast("这张图读不出来，换一张试试");
+    im.src = rd.result;
+  };
+  rd.onerror = () => toast("文件读取失败");
+  rd.readAsDataURL(file);
+}
+
+function initUser(){
+  try{
+    const v = JSON.parse(localStorage.getItem(UKEY) || "null");
+    if(v && typeof v === "object"){
+      if(typeof v.name === "string" && v.name.trim()) USER.name = v.name.trim().slice(0,12);
+      if(typeof v.avatar === "string" && /^data:image\//.test(v.avatar)) USER.avatar = v.avatar;
+    }
+  }catch(e){}
+  paintUser();
+
+  const brand = document.getElementById("brandBox");
+  const openFromBrand = () => openSet();
+  if(brand){
+    brand.addEventListener("click", openFromBrand);
+    brand.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openFromBrand(); } });
+  }
+
+  const sName = document.getElementById("setName");
+  if(sName){
+    sName.addEventListener("input", () => { if(sName.value.trim()){ USER.name = sName.value.trim().slice(0,12); saveUser(); paintUser(); } });
+    sName.addEventListener("blur", () => {
+      if(!setUserName(sName.value)){ sName.value = USER.name; toast("名字不能为空"); }
+    });
+    sName.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); sName.blur(); } });
+  }
+
+  const sAva = document.getElementById("setAva");
+  const file = document.getElementById("avaFile");
+  if(sAva && file){
+    sAva.addEventListener("click", () => file.click());
+    file.addEventListener("change", e => { handleAvatarFile(e.target.files && e.target.files[0]); e.target.value = ""; });
+  }
+
+  /* ——— 首次使用引导：设头像和名字，可跳过 ——— */
+  const helloModal = document.getElementById("helloModal");
+  const hName = document.getElementById("hName");
+  const hFile = document.getElementById("hFile");
+  const hPick = document.getElementById("hPick");
+  const hAva  = document.getElementById("hAva");
+  const hStart = document.getElementById("hStart");
+  const hSkip = document.getElementById("hSkip");
+  const helloMask = document.getElementById("helloMask");
+
+  const markHelloSeen = () => { try{ localStorage.setItem(HKEY, "1"); }catch(e){} };
+  const closeHello = () => { if(helloModal) helloModal.classList.remove("open"); };
+
+  if(hAva && hFile) hAva.addEventListener("click", () => hFile.click());
+  if(hPick && hFile) hPick.addEventListener("click", () => hFile.click());
+  if(hFile) hFile.addEventListener("change", e => { handleAvatarFile(e.target.files && e.target.files[0]); e.target.value = ""; });
+
+  if(hStart){
+    hStart.addEventListener("click", () => {
+      const nm = (hName && hName.value || "").trim();
+      if(nm) setUserName(nm);
+      else { USER.name = DEFAULT_NAME; saveUser(); paintUser(); }
+      closeHello();
+      markHelloSeen();
+      toast("欢迎，开始背吧");
+      finishHello();
+    });
+  }
+
+  if(hSkip){
+    hSkip.addEventListener("click", () => {
+      USER.name = DEFAULT_NAME;
+      USER.avatar = "";
+      saveUser();
+      paintUser();
+      closeHello();
+      markHelloSeen();
+      toast("已用默认：黑色头像 · 胡罗贝");
+      finishHello();
+    });
+  }
+
+  if(helloMask) helloMask.addEventListener("click", () => { if(hSkip) hSkip.click(); });
+}
+
+/* 引导流程：设完 / 跳过之后 → 新手指引 → 选题库 */
+function finishHello(){
+  let seenTour = false;
+  try{ seenTour = localStorage.getItem(TOURKEY) === "1"; }catch(e){}
+  if(!seenTour) startTour(); else showBankChooser();
+}
+
+/* ==================================================================
+   设置：题库管理 / 切换 / 导入入口
+   ================================================================== */
+
+
+function openSet(){ showTab("set"); }
+function closeSet(){ showTab("quiz"); }
+
+function renderSet(){
+  renderSwatches();
+  renderTarget();
+  const curLabel = (BANK_META && BANK_META.id !== "builtin") ? BANK_META.label : "内置题库";
+  document.getElementById("setCnt").textContent = `${N} 题 · 已通过 ${passedCount()}`;
+  document.getElementById("setNow").innerHTML =
+    `当前题库：<b>${escapeHtml(curLabel)}</b>　共 ${N} 题，已通过 ${passedCount()} 题` +
+    `<br>通关标准：每题答对 <b>${TARGET}</b> 次`;
+
+  const bankSub = document.getElementById("accBankSub");
+  if(bankSub) bankSub.textContent = `${curLabel} · ${N} 题`;
+  const themeSub = document.getElementById("accThemeSub");
+  if(themeSub){
+    const t = findTheme(THEME);
+    themeSub.textContent = t ? t.n : "自定义";
+  }
+  const bgSub = document.getElementById("accBgSub");
+  if(bgSub){
+    const op = document.getElementById("bgOp") ? document.getElementById("bgOp").value : 35;
+    bgSub.textContent = BG_IMG ? `已设置背景图 · 透明度 ${op}%` : "默认浅米色渐变";
+  }
+
+  const rows = [{ id:"builtin", label:"内置题库 · 钢结构设计原理", bank: BUILTIN_BANK, fixed:true }]
+    .concat(loadRegistry().filter(r => r.id !== "builtin"));
+
+  document.getElementById("setBanks").innerHTML = rows.map(r => {
+    const on = r.id === BANK_ID;
+    const len = r.bank.length;
+    const pass = on ? passedCount() : peekProgress(r.id, len);
+
+    // 正在改名：这一行变成输入框
+    if(!r.fixed && renamingId === r.id){
+      return `<div class="bankrow${on ? " on" : ""} rnrow">` +
+        `<input class="rninput" id="rnInput" type="text" maxlength="24" value="${escapeHtml(r.label)}" aria-label="题库名称">` +
+        `<div class="bankacts">` +
+          `<button class="mini ok" type="button" data-ok="${escapeHtml(r.id)}">保存</button>` +
+          `<button class="mini" type="button" data-cancel="1">取消</button>` +
+        `</div></div>`;
+    }
+
+    const acts = on
+      ? `<span class="mini" style="border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent);cursor:default">使用中</span>` +
+        (r.fixed ? `` : `<button class="mini" type="button" data-rename="${escapeHtml(r.id)}">改名</button>`)
+      : `<button class="mini" type="button" data-switch="${escapeHtml(r.id)}">切换</button>` +
+        (r.fixed ? `` : `<button class="mini" type="button" data-rename="${escapeHtml(r.id)}">改名</button>` +
+          `<button class="mini" type="button" data-del="${escapeHtml(r.id)}">删除</button>`);
+    return `<div class="bankrow${on ? " on" : ""}">` +
+      `<div class="bankmain"><div class="bn">${escapeHtml(r.label)}</div>` +
+      `<div class="bm">${len} 题 · 已通过 ${pass}</div></div>` +
+      `<div class="bankacts">${acts}</div></div>`;
+  }).join("");
+
+  document.querySelectorAll("#setBanks [data-switch]").forEach(b => {
+    b.addEventListener("click", () => switchBank(b.dataset.switch));
+  });
+  document.querySelectorAll("#setBanks [data-del]").forEach(b => {
+    b.addEventListener("click", () => delBank(b.dataset.del));
+  });
+  document.querySelectorAll("#setBanks [data-rename]").forEach(b => {
+    b.addEventListener("click", () => startRename(b.dataset.rename));
+  });
+  document.querySelectorAll("#setBanks [data-ok]").forEach(b => {
+    b.addEventListener("click", () => commitRename(b.dataset.ok));
+  });
+  document.querySelectorAll("#setBanks [data-cancel]").forEach(b => {
+    b.addEventListener("click", cancelRename);
+  });
+  const rn = document.getElementById("rnInput");
+  if(rn){
+    rn.addEventListener("keydown", e => {
+      if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); commitRename(renamingId); }
+      if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cancelRename(); }
+    });
+  }
+}
+
+function switchBank(id){
+  if(id === BANK_ID){ toast("已经在用这份题库了"); return; }
+  if(id === "builtin"){
+    closeSet();
+    applyBank(BUILTIN_BANK, "内置题库", true);
+    return;
+  }
+  const meta = loadRegistry().filter(r => r.id === id)[0];
+  if(!meta){ toast("这份题库已经不在了"); renderSet(); return; }
+  closeSet();
+  applyBank(meta.bank, meta.label, false);
+}
+
+/* 给导入的题库改名（题量、进度、收藏都不受影响，题库身份按内容指纹算） */
+let renamingId = null;
+
+function startRename(id){
+  if(id === "builtin") return;
+  renamingId = id;
+  renderSet();
+  const el = document.getElementById("rnInput");
+  if(el){ el.focus(); el.select(); }
+}
+
+function cancelRename(){ renamingId = null; renderSet(); }
+
+function commitRename(id){
+  const el = document.getElementById("rnInput");
+  if(!el) return;
+  const meta = loadRegistry().filter(r => r.id === id)[0];
+  if(!meta){ renamingId = null; renderSet(); toast("这份题库已经不在了"); return; }
+  const nm = String(el.value || "").trim().replace(/\s+/g, " ").slice(0, 24);
+  if(!nm){ toast("名字不能为空"); el.focus(); return; }
+  if(nm === meta.label){ renamingId = null; renderSet(); return; }
+
+  saveRegistry(loadRegistry().map(r => r.id === id ? Object.assign({}, r, { label: nm }) : r));
+  if(id === BANK_ID){
+    BANK_META = Object.assign({}, BANK_META, { label: nm });
+    try{
+      localStorage.setItem(BKEY, JSON.stringify({ id: BANK_ID, label: nm, bank: BANK, at: Date.now() }));
+    }catch(e){}
+    updateBankLabel();
+  }
+  renamingId = null;
+  renderSet();
+  toast(`已改名为「${nm}」`);
+}
+
+function delBank(id){  const meta = loadRegistry().filter(r => r.id === id)[0];
+  if(!meta) return;
+  if(!confirm(`删除题库「${meta.label}」？它的做题进度也会一起删掉，收藏本不受影响。`)) return;
+  if(id === BANK_ID){ closeSet(); applyBank(BUILTIN_BANK, "内置题库", true); }
+  regRemove(id);
+  try{ localStorage.removeItem(SPREFIX + id); }catch(e){}
+  if(curTab === "set") renderSet();
+  toast("题库已删除");
+}
+
+
+
+/* ==================================================================
+   每次进入：选题库（可设默认）
+   ================================================================== */
+const bankModal = document.getElementById("bankModal");
+
+function allBanks(){
+  return [{ id:"builtin", label:"内置题库 · 钢结构设计原理", bank: BUILTIN_BANK, fixed:true }]
+    .concat(loadRegistry().filter(r => r.id !== "builtin"));
+}
+function getEntryId(){
+  const rows = allBanks();
+  let saved = null;
+  try{ saved = localStorage.getItem(EKEY); }catch(e){}
+  if(saved && rows.some(r => r.id === saved)) return saved;
+  if(rows.some(r => r.id === BANK_ID)) return BANK_ID;
+  return rows[0] ? rows[0].id : "builtin";
+}
+function setEntryId(id){
+  try{ localStorage.setItem(EKEY, id); }catch(e){}
+}
+function bankLabelOf(r){ return r.id === "builtin" ? "内置题库" : r.label; }
+
+function renderBankChooser(){
+  const rows = allBanks();
+  const def = getEntryId();
+  rows.sort((a, b) => (a.id === def ? -1 : 0) - (b.id === def ? -1 : 0));
+
+  document.getElementById("bankCnt").textContent = rows.length + " 份题库";
+  document.getElementById("bkList").innerHTML = rows.map(r => {
+    const on = r.id === BANK_ID;
+    const isDef = r.id === def;
+    const len = r.bank.length;
+    const pass = on ? passedCount() : peekProgress(r.id, len);
+    return `<div class="bkrow${on ? " on" : ""}">` +
+      `<button class="bkmain" type="button" data-enter="${escapeHtml(r.id)}">` +
+        `<b>${escapeHtml(bankLabelOf(r))}</b>` +
+        `<span>${len} 题 · 已通过 ${pass}${on ? " · 正在用" : ""}${isDef ? " · 默认进入" : ""}</span>` +
+      `</button>` +
+      `<button class="bkdef${isDef ? " on" : ""}" type="button" data-def="${escapeHtml(r.id)}">${isDef ? "默认" : "设为默认"}</button>` +
+    `</div>`;
+  }).join("");
+
+  document.querySelectorAll("#bkList [data-enter]").forEach(b => {
+    b.addEventListener("click", () => enterBank(b.dataset.enter));
+  });
+  document.querySelectorAll("#bkList [data-def]").forEach(b => {
+    b.addEventListener("click", () => {
+      setEntryId(b.dataset.def);
+      renderBankChooser();
+      const r = allBanks().filter(x => x.id === b.dataset.def)[0];
+      toast(`「${bankLabelOf(r)}」已设为默认`);
+    });
+  });
+
+  const dr = allBanks().filter(x => x.id === def)[0];
+  const go = document.getElementById("bkGo");
+  go.textContent = `用「${bankLabelOf(dr)}」开始`;
+  go.onclick = () => enterBank(def);
+}
+
+function showBankChooser(){
+  renderBankChooser();
+  bankModal.classList.add("open");
+}
+function hideBankChooser(){ bankModal.classList.remove("open"); }
+
+function enterBank(id){
+  hideBankChooser();
+  if(id === BANK_ID){
+    toast("继续「" + ((BANK_META && BANK_META.label) || "内置题库") + "」");
+    return;
+  }
+  if(id === "builtin"){ applyBank(BUILTIN_BANK, "内置题库", true); return; }
+  const meta = loadRegistry().filter(r => r.id === id)[0];
+  if(!meta){ toast("这份题库已经不在了"); renderBankChooser(); return; }
+  applyBank(meta.bank, meta.label, false);
+}
+
+document.getElementById("bankClose").addEventListener("click", hideBankChooser);
+document.getElementById("bankMask").addEventListener("click", hideBankChooser);
+
+/* ==================================================================
+   新手指引（首次：设完头像名字之后开始，可跳过）
+   ================================================================== */
+const TOUR_STEPS = [
+  { sel:"#brandBox", t:"这里是你", d:"显示你的头像和名字。点一下直接进设置，随时能改。" },
+  { sel:".stats",    t:"进度一眼看清", d:"左边是总题数，右边是已通过几题，下面细条是整体进度。" },
+  { sel:"#tabSet",   t:"设置挪到下面了", d:"换题库、设通关次数、换主题和背景图，点底部「设置」进。" },
+  { sel:"#options",  t:"这样答题", d:"点选项作答（键盘 1-4 也行）：答对自动跳下一题，答错停在这题看正确答案。" },
+  { sel:"#favBtn",   t:"顺手收藏", d:"点右上角这颗星收进收藏本，之后可以专门刷收藏的题。" },
+  { sel:"footer",    t:"翻题小技巧", d:"左滑下一题、右滑上一题；也能按卡片下方的上一题/下一题。" }
+];
+let tourIdx = 0;
+
+function startTour(){
+  const t = document.getElementById("tour");
+  if(!t) return;
+  t.classList.add("on");
+  showTourStep(0);
+}
+
+function showTourStep(i){
+  const steps = TOUR_STEPS;
+  if(i >= steps.length){ endTour(); return; }
+  const el = document.querySelector(steps[i].sel);
+  if(!el){ showTourStep(i + 1); return; }
+  const r = el.getBoundingClientRect();
+  if(!r.width && !r.height){ showTourStep(i + 1); return; }
+  tourIdx = i;
+
+  const pad = 7;
+  const hole = document.getElementById("tourHole");
+  hole.style.left = Math.max(4, r.left - pad) + "px";
+  hole.style.top = Math.max(4, r.top - pad) + "px";
+  hole.style.width = (r.width + pad * 2) + "px";
+  hole.style.height = (r.height + pad * 2) + "px";
+
+  document.getElementById("tourStep").textContent = (i + 1) + " / " + steps.length;
+  document.getElementById("tourTitle").textContent = steps[i].t;
+  document.getElementById("tourText").textContent = steps[i].d;
+  document.getElementById("tourNext").textContent = (i === steps.length - 1) ? "知道了" : "下一步";
+
+  const tip = document.getElementById("tourTip");
+  tip.style.visibility = "hidden";
+  tip.style.left = "12px";
+  tip.style.top = "12px";
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let left = Math.min(Math.max(12, r.left), Math.max(12, vw - tw - 12));
+  let top = r.bottom + 12;
+  if(top + th > vh - 12) top = Math.max(12, r.top - th - 12);
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+  tip.style.visibility = "visible";
+}
+
+function endTour(){
+  document.getElementById("tour").classList.remove("on");
+  try{ localStorage.setItem(TOURKEY, "1"); }catch(e){}
+  showBankChooser();
+}
+
+document.getElementById("tourNext").addEventListener("click", () => showTourStep(tourIdx + 1));
+document.getElementById("tourSkip").addEventListener("click", endTour);
+window.addEventListener("resize", () => {
+  const t = document.getElementById("tour");
+  if(t && t.classList.contains("on")) showTourStep(tourIdx);
+});
+
+/* 启动流程：首次 → 设头像名字 → 新手指引 → 选题库；以后每次进入 → 选题库 */
+function bootFlow(){
+  let hasUser = false, seenHello = false, seenTour = false;
+  try{
+    hasUser = !!localStorage.getItem(UKEY);
+    seenHello = localStorage.getItem(HKEY) === "1";
+    seenTour = localStorage.getItem(TOURKEY) === "1";
+  }catch(e){}
+  const hello = document.getElementById("helloModal");
+  const hName = document.getElementById("hName");
+  if(!hasUser && !seenHello && hello){
+    if(hName) hName.value = "";
+    hello.classList.add("open");
+    setTimeout(() => { try{ if(hName) hName.focus(); }catch(e){} }, 260);
+    return;
+  }
+  if(!seenTour){ startTour(); return; }
+  showBankChooser();
+}
+
+
+
+/* ==================================================================
+   底部三栏：背吧 / 签到 / 设置
+   ================================================================== */
+let curTab = "quiz";
+
+function restoreQuizView(){
+  const done = passedCount() >= N && !reviewMode;
+  viewDone.style.display = done ? "flex" : "none";
+  viewQuiz.style.display = done ? "none" : "flex";
+}
+
+function showTab(t){
+  curTab = t;
+  const vc = document.getElementById("viewCheck");
+  const vs = document.getElementById("viewSet");
+  if(vc) vc.style.display = t === "check" ? "block" : "none";
+  if(vs) vs.style.display = t === "set" ? "block" : "none";
+  const van = document.getElementById("viewStats");
+  if(van) van.style.display = t === "stats" ? "block" : "none";
+
+  if(t === "quiz"){
+    restoreQuizView();
+  }else{
+    viewQuiz.style.display = "none";
+    viewDone.style.display = "none";
+  }
+
+  document.querySelectorAll(".tabbar .tab").forEach(b => {
+    b.classList.toggle("on", b.dataset.tab === t);
+  });
+  const f = document.querySelector("footer");
+  if(f) f.style.display = t === "quiz" ? "" : "none";
+  const hd = document.querySelector("header");
+  if(hd) hd.style.display = t === "quiz" ? "" : "none";
+
+  if(t === "check") renderCheck();
+  if(t === "set"){ renderSet(); renderDaily(); }
+  if(t === "stats") renderStats();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+
+document.querySelectorAll(".tabbar .tab").forEach(b => {
+  b.addEventListener("click", () => showTab(b.dataset.tab));
+});
+
+/* ==================================================================
+   每日签到
+   ================================================================== */
+const CKKEY = "gjg_checkin_v1";     // { dates:["2026-12-20"], counts:{"2026-12-20":12} }
+const DKEY  = "gjg_daily_v1";       // 每日目标题数（用户自己设）
+let   DAILY = 10;                   // 今日任务目标，默认 10
+let CK = { dates: [], counts: {} };
+
+function loadDaily(){
+  const v = parseInt(localStorage.getItem(DKEY) || "", 10);
+  DAILY = (isFinite(v) && v >= 1 && v <= 200) ? v : 10;
+}
+
+function renderDaily(){
+  const box = document.getElementById("setDaily");
+  if(box){
+    const presets = [5, 10, 15, 20, 30, 50];
+    box.innerHTML = presets.map(n =>
+      `<button class="tgb${n === DAILY ? " on" : ""}" type="button" data-d="${n}">${n} 题</button>`
+    ).join("");
+    box.querySelectorAll(".tgb").forEach(b => b.addEventListener("click", () => setDaily(Number(b.dataset.d))));
+  }
+  const sub = document.getElementById("accDailySub");
+  if(sub) sub.textContent = `每天背 ${DAILY} 道题`;
+  const inp = document.getElementById("dailyInput");
+  if(inp && document.activeElement !== inp) inp.value = DAILY;
+}
+
+function setDaily(n){
+  n = Math.max(1, Math.min(200, Math.round(Number(n))));
+  if(!isFinite(n)) return;
+  DAILY = n;
+  try{ localStorage.setItem(DKEY, String(n)); }catch(e){}
+  renderDaily();
+  if(curTab === "check") renderCheck();
+  toast("每日目标改成 " + n + " 道题");
+}
+
+function todayStr(d){
+  const t = d || new Date();
+  const m = String(t.getMonth() + 1).padStart(2, "0");
+  const day = String(t.getDate()).padStart(2, "0");
+  return t.getFullYear() + "-" + m + "-" + day;
+}
+
+function loadCK(){
+  try{
+    const v = JSON.parse(localStorage.getItem(CKKEY) || "null");
+    if(v && Array.isArray(v.dates)){
+      CK = {
+        dates: v.dates.filter(x => typeof x === "string"),
+        counts: (v.counts && typeof v.counts === "object") ? v.counts : {}
+      };
+    }
+  }catch(e){ CK = { dates: [], counts: {} }; }
+}
+function saveCK(){ try{ localStorage.setItem(CKKEY, JSON.stringify(CK)); }catch(e){} }
+function checkedOn(ds){ return CK.dates.indexOf(ds) >= 0; }
+function todayAnswered(){ return CK.counts[todayStr()] || 0; }
+
+function bumpDaily(n){
+  const k = todayStr();
+  CK.counts[k] = (CK.counts[k] || 0) + (n || 1);
+  saveCK();
+}
+
+function streakDays(){
+  let n = 0;
+  const d = new Date();
+  if(!checkedOn(todayStr(d))) d.setDate(d.getDate() - 1);
+  while(checkedOn(todayStr(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function doCheckIn(){
+  const k = todayStr();
+  if(checkedOn(k)){ toast("今天已经签过啦"); return; }
+  CK.dates.push(k);
+  saveCK();
+  renderCheck();
+  toast("签到成功 · 连续 " + streakDays() + " 天");
+}
+
+function renderCheck(){
+  const now = new Date();
+  const k = todayStr(now);
+  const done = checkedOn(k);
+  const answered = todayAnswered();
+
+  document.getElementById("ckToday").textContent = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+  const st = document.getElementById("ckState");
+  const sub = document.getElementById("ckSub");
+  const btn = document.getElementById("ckBtn");
+  if(st) st.textContent = done ? "今天已签到 ✓" : "今天还没签到";
+  if(sub) sub.textContent = done
+    ? `今天已经背了 ${answered} 道题，明天记得接着来。`
+    : (answered > 0 ? `今天已经背了 ${answered} 道题，顺手签个到吧。` : "每天背几道，签到别断，连着签更有成就感。");
+  if(btn){
+    btn.textContent = done ? "已签到" : "签 到";
+    btn.disabled = done;
+  }
+
+  document.getElementById("ckStreak").textContent = streakDays();
+  document.getElementById("ckTotal").textContent = CK.dates.length;
+  const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  document.getElementById("ckMonth").textContent = CK.dates.filter(d => d.slice(0, 7) === ym).length;
+
+  const doneTask = Math.min(answered, DAILY);
+  const txt = document.getElementById("ckTaskTxt");
+  if(txt) txt.textContent = `背 ${DAILY} 道题`;
+  document.getElementById("ckTaskNum").textContent = doneTask + " / " + DAILY + (answered >= DAILY ? " · 已完成" : "");
+  document.getElementById("ckTaskBar").style.width = (doneTask / DAILY * 100) + "%";
+
+  document.getElementById("ckCalTtl").textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月打卡`;
+  const lead = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;   // 周一为第一列
+  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let html = "";
+  for(let i = 0; i < lead; i++) html += "<i></i>";
+  for(let d = 1; d <= days; d++){
+    const ds = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    const cls = ["d"];
+    if(checkedOn(ds)) cls.push("on");
+    if(d === now.getDate()) cls.push("now");
+    html += `<i class="${cls.join(" ")}">${d}</i>`;
+  }
+  document.getElementById("ckCal").innerHTML = html;
+}
+
+document.getElementById("ckBtn").addEventListener("click", doCheckIn);
+
+/* 今日任务右上的「改目标」：跳到设置页并展开「每日目标」 */
+function gotoDailySetting(){
+  showTab("set");
+  const acc = document.getElementById("accDaily");
+  if(acc){
+    acc.open = true;
+    setTimeout(() => { try{ acc.scrollIntoView({block:"center", behavior:"smooth"}); }catch(e){ acc.scrollIntoView(); } }, 60);
+  }
+  const inp = document.getElementById("dailyInput");
+  if(inp) setTimeout(() => { try{ inp.focus(); }catch(e){} }, 120);
+}
+document.getElementById("ckEdit").addEventListener("click", gotoDailySetting);
+document.getElementById("ckEdit").addEventListener("keydown", e => {
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); gotoDailySetting(); }
+});
+document.getElementById("dailySave").addEventListener("click", () => {
+  const inp = document.getElementById("dailyInput");
+  const n = parseInt(inp.value, 10);
+  if(!isFinite(n) || n < 1 || n > 200){ toast("填 1–200 之间的数字"); inp.focus(); return; }
+  setDaily(n);
+});
+document.getElementById("dailyInput").addEventListener("keydown", e => {
+  if(e.key === "Enter"){ e.preventDefault(); document.getElementById("dailySave").click(); }
+});
+
+/* ==================================================================
+   账号同步：同步码 / 备份文件（换设备搬数据）
+   ================================================================== */
+const SYNC_RAW = "BA1:";
+const SYNC_DEF = "BA1d:";
+
+function syncCollect(){
+  const data = {};
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf("gjg_") === 0) data[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  data["__beiba"] = JSON.stringify({ v: 1, at: new Date().toISOString(), total: N, name: (USER && USER.name) || "" });
+  return data;
+}
+
+function bytesToB64(u8){
+  let s = "";
+  const CH = 0x8000;
+  for(let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return btoa(s);
+}
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+async function syncEncode(){
+  const json = JSON.stringify(syncCollect());
+  const bytes = new TextEncoder().encode(json);
+  if(typeof CompressionStream !== "undefined"){
+    try{
+      const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      const buf = new Uint8Array(await new Response(st).arrayBuffer());
+      return SYNC_DEF + bytesToB64(buf);
+    }catch(e){}
+  }
+  return SYNC_RAW + bytesToB64(bytes);
+}
+
+async function syncDecode(code){
+  code = String(code || "").trim().replace(/\s+/g, "");
+  if(!code) throw new Error("同步码是空的");
+  if(code.indexOf(SYNC_DEF) === 0){
+    if(typeof DecompressionStream === "undefined") throw new Error("这个浏览器不支持解压，换一个浏览器再试");
+    const bytes = b64ToBytes(code.slice(SYNC_DEF.length));
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return JSON.parse(await new Response(st).text());
+  }
+  if(code.indexOf(SYNC_RAW) === 0){
+    return JSON.parse(new TextDecoder().decode(b64ToBytes(code.slice(SYNC_RAW.length))));
+  }
+  if(code.charAt(0) === "{") return JSON.parse(code);      // 直接粘贴备份文件内容也行
+  throw new Error("这不是「背吧」的同步码");
+}
+
+function syncApplyData(data){
+  if(!data || typeof data !== "object") throw new Error("同步码里没有数据");
+  const keys = Object.keys(data).filter(k => k.indexOf("gjg_") === 0);
+  if(!keys.length) throw new Error("同步码里没有可恢复的数据");
+  keys.forEach(k => { try{ localStorage.setItem(k, data[k]); }catch(e){} });
+  return keys.length;
+}
+
+const syncBox = document.getElementById("syncCode");
+const syncTipEl = document.getElementById("syncTip");
+
+function syncTip(msg, bad){
+  if(!syncTipEl) return;
+  syncTipEl.textContent = msg;
+  syncTipEl.style.color = bad ? "#b4544a" : "";
+}
+
+document.getElementById("syncGen").addEventListener("click", async () => {
+  try{
+    const code = await syncEncode();
+    syncBox.value = code;
+    syncBox.select();
+    syncTip(`已生成同步码，共 ${code.length} 个字。点「复制」拿走，去新设备粘贴恢复。`);
+  }catch(e){ syncTip("生成失败：" + e.message, true); }
+});
+
+document.getElementById("syncCopy").addEventListener("click", async () => {
+  if(!syncBox.value.trim()){ syncTip("先点「生成同步码」，或者把码粘进输入框", true); return; }
+  try{
+    await navigator.clipboard.writeText(syncBox.value);
+    syncTip("已复制到剪贴板，去新设备粘贴就行。");
+  }catch(e){
+    syncBox.select();
+    try{
+      if(document.execCommand("copy")) syncTip("已复制到剪贴板。");
+      else syncTip("请长按输入框手动全选复制。", true);
+    }catch(e2){ syncTip("请长按输入框手动全选复制。", true); }
+  }
+});
+
+document.getElementById("syncApply").addEventListener("click", async () => {
+  const code = syncBox.value.trim();
+  if(!code){ syncTip("先把同步码粘进来", true); return; }
+  let data;
+  try{ data = await syncDecode(code); }catch(e){ syncTip("读不出来：" + e.message, true); return; }
+  const hasLocal = Object.keys(localStorage).some(k => k.indexOf("gjg_") === 0);
+  if(hasLocal && !confirm("恢复会覆盖这台设备上现有的题库、进度和收藏，确定继续吗？")) return;
+  try{
+    const n = syncApplyData(data);
+    toast("已恢复 " + n + " 项数据，正在刷新…");
+    setTimeout(() => { try{ location.reload(); }catch(e){} }, 900);
+  }catch(e){ syncTip("恢复失败：" + e.message, true); }
+});
+
+document.getElementById("syncFile").addEventListener("click", async () => {
+  try{
+    const code = syncBox.value.trim() || await syncEncode();
+    syncBox.value = code;
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "背吧备份-" + todayStr() + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try{ URL.revokeObjectURL(a.href); }catch(e){} }, 4000);
+    syncTip("备份文件已保存，换手机时用「读备份文件」导入。");
+  }catch(e){ syncTip("导出失败：" + e.message, true); }
+});
+
+document.getElementById("syncPick").addEventListener("click", () => document.getElementById("syncFilePick").click());
+document.getElementById("syncFilePick").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { syncBox.value = String(rd.result || ""); syncTip("备份文件已读入，点「恢复数据」应用。"); };
+  rd.onerror = () => syncTip("读文件失败，换个文件试试", true);
+  rd.readAsText(f);
+  e.target.value = "";
+});
+
+/* ==================================================================
+   背诵分析：当前题库的掌握情况
+   ================================================================== */
+function renderStats(){
+  if(!BANK || !S) return;
+  const n = BANK.length;
+  const T = TARGET;
+  const pass = passedCount();
+  const pct = n ? Math.round(pass / n * 100) : 0;
+
+  const bankEl = document.getElementById("anBank");
+  if(bankEl) bankEl.textContent = (BANK_META ? BANK_META.label : "") + " · " + n + " 题";
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt("anPass", pass);
+  setTxt("anTotal", n);
+  setTxt("anTarget", T);
+  setTxt("anRingTxt", pct + "%");
+  setTxt("anAns", S.answered);
+  setTxt("anRate", S.answered ? Math.round(S.correct / S.answered * 100) + "%" : "—");
+  setTxt("anFav", S.fav.length);
+  setTxt("anSub", pass >= n
+    ? "整份题库都通关了，可以去整体复习一遍"
+    : ("还差 " + (n - pass) + " 题通关，最近没把握的题在下面"));
+
+  const ring = document.getElementById("anRing");
+  if(ring){
+    const deg = Math.round(pct * 3.6);
+    ring.style.background = "conic-gradient(var(--accent) 0deg, var(--accent) " + deg + "deg, #eeeae1 " + deg + "deg)";
+  }
+
+  /* 掌握度分布 */
+  const m = S.mastery;
+  let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+  for(let i = 0; i < n; i++){
+    const v = m[i] || 0;
+    if(v <= 0) c0++;
+    else if(v >= T) c3++;
+    else if(v === 1) c1++;
+    else c2++;
+  }
+  const blocks = [
+    { k: "未开始", v: c0, c: "#e9e4da" },
+    { k: "刚起步", v: c1, c: "#cadbd2" },
+    { k: "进行中", v: c2, c: "#84b09c" },
+    { k: "已通关", v: c3, c: "var(--accent)" }
+  ];
+  const stack = document.getElementById("anStack");
+  if(stack){
+    stack.innerHTML = blocks.map(b => b.v
+      ? `<i style="width:${b.v / n * 100}%;background:${b.c}"></i>` : "").join("") || `<i style="width:100%;background:#eeeae1"></i>`;
+  }
+  const legend = document.getElementById("anLegend");
+  if(legend){
+    legend.innerHTML = blocks.map(b =>
+      `<span><i style="background:${b.c}"></i>${b.k} ${b.v}</span>`).join("");
+  }
+
+  /* 章节进度 */
+  const order = [], map = {};
+  BANK.forEach((q, i) => {
+    const c = q.c || "未分类";
+    if(!map[c]){ map[c] = { c: c, n: 0, p: 0, idx: [] }; order.push(c); }
+    map[c].n++;
+    map[c].idx.push(i);
+    if((S.mastery[i] || 0) >= T) map[c].p++;
+  });
+  const chBox = document.getElementById("anChapters");
+  if(chBox){
+    chBox.innerHTML = order.length ? order.map(c => {
+      const g = map[c];
+      const p = Math.round(g.p / g.n * 100);
+      return `<div class="anchrow">
+        <div class="ct"><span>${escapeHtml(c)}</span><b>${g.p} / ${g.n}</b></div>
+        <div class="cbar"><i style="width:${p}%"></i></div>
+      </div>`;
+    }).join("") : `<div class="anempty">这份题库没有章节信息</div>`;
+  }
+
+  /* 还没拿下的题：掌握度最低的 5 道 */
+  const weak = BANK.map((q, i) => i)
+    .filter(i => (S.mastery[i] || 0) < T)
+    .sort((a, b) => (S.mastery[a] || 0) - (S.mastery[b] || 0) || a - b)
+    .slice(0, 5);
+  const weakBox = document.getElementById("anWeak");
+  if(weakBox){
+    weakBox.innerHTML = weak.length ? weak.map(i => `
+      <div class="anwrow" data-i="${i}">
+        <div class="anwmain">
+          <div class="anwq">${escapeHtml(BANK[i].q)}</div>
+          <div class="anwmeta">${escapeHtml(BANK[i].c || "")}${S.fav.indexOf(i) >= 0 ? " · 已收藏" : ""}</div>
+        </div>
+        <span class="anwm">${S.mastery[i] || 0}/${T}</span>
+      </div>`).join("") : `<div class="anempty">这份题库已经全部通关了，没有薄弱题 🎉</div>`;
+  }
+
+  /* 错得最多的题 */
+  const wn = Array.isArray(S.wrongN) ? S.wrongN : [];
+  const topWrong = BANK.map((q, i) => i)
+    .filter(i => (wn[i] || 0) > 0)
+    .sort((a, b) => (wn[b] || 0) - (wn[a] || 0) || (S.mastery[a] || 0) - (S.mastery[b] || 0))
+    .slice(0, 6);
+  const wrongBox = document.getElementById("anWrong");
+  if(wrongBox){
+    wrongBox.innerHTML = topWrong.length ? topWrong.map(i => `
+      <div class="anwrow" data-i="${i}">
+        <div class="anwmain">
+          <div class="anwq">${escapeHtml(BANK[i].q)}</div>
+          <div class="anwmeta">${escapeHtml(BANK[i].c || "")} · 掌握 ${S.mastery[i] || 0}/${T}${S.fav.indexOf(i) >= 0 ? " · 已收藏" : ""}</div>
+        </div>
+        <span class="anwm bad">错 ${wn[i] || 0} 次</span>
+      </div>`).join("") : `<div class="anempty">还没有答错记录，继续保持 ✨</div>`;
+  }
+
+  /* 热力图 */
+  const heat = document.getElementById("anHeat");
+  if(heat){
+    heat.innerHTML = BANK.map((q, i) => {
+      const v = S.mastery[i] || 0;
+      if(v <= 0) return `<i data-i="${i}" style="background:#eeeae1"></i>`;
+      const op = (0.22 + 0.78 * Math.min(1, v / T)).toFixed(2);
+      return `<i data-i="${i}" style="background:var(--accent);opacity:${op}"></i>`;
+    }).join("");
+  }
+  const hsub = document.getElementById("anHeatSub");
+  if(hsub) hsub.textContent = "颜色越深掌握越好 · 每题需答对 " + T + " 次";
+}
+
+function jumpToQuestion(i){
+  if(!BANK || !BANK[i]) return;
+  reviewMode = false;
+  showTab("quiz");
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  current = i;
+  history.push(i);
+  if(locked) locked = false;
+  renderQuestion(1);
+}
+
+(function bindStatsClicks(){
+  const doc = document;
+  doc.addEventListener("click", e => {
+    const cell = e.target.closest && e.target.closest("#anHeat i, #anWeak .anwrow, #anWrong .anwrow");
+    if(!cell) return;
+    const i = Number(cell.dataset.i);
+    if(isFinite(i)) jumpToQuestion(i);
+  });
+})();
+
+/* ---------- 启动 ---------- */
+elTotal.textContent = N;
+loadCK();
+loadDaily();
+if(BANK_META && BANK_META.id !== "builtin") regUpsert(BANK_META);   // 老版本导入的题库补进清单
+initAppearance();
+initUser();
+/* 注册 service worker（离线可用 / 安卓可安装）；失败不影响刷题 */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+updateBankLabel();
+renderHeader();
+renderFavCount();
+buildQueue();
+goNext();
+bootFlow();
+</script>
+</body>
+</html>
