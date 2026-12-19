@@ -6,6 +6,16 @@
 
 单文件实现，`index.html` 双击就能跑，不依赖后端、不联网、进度存在浏览器本地（localStorage）。
 
+## 下载
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows（v3.0） | [`beiba-win64.exe`](https://github.com/lubaiye/beiba/releases/latest) | 原生桌面程序，免安装、启动即全屏、左下角退出；exe 未签名，首次运行若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
+| 安卓（v2.4） | [`beiba-v2.4.apk`](https://github.com/lubaiye/beiba/releases/latest) | 竖屏 WebView 壳，同签名覆盖安装不丢进度 |
+| 网页版 | https://lubaiye.github.io/beiba/ | 不用安装，浏览器直接开 |
+
+历史版本、更新说明和校验值都在 [Releases](https://github.com/lubaiye/beiba/releases) 里。
+
 ## 功能
 
 - **92 道内置题**：第1章 6 / 第2章 35 / 第3章 29 / 第4章 22
