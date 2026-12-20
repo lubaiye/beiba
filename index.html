@@ -3165,6 +3165,7 @@ function initAppearance(){
     if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.bg || "")) THEME_BG = t.bg;
   }catch(e){}
   applyTheme(THEME, false);
+
   /* 界面风格：优先用存下来的，否则默认卡片 */
   let ui = "classic";
   try{
