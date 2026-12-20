@@ -11,7 +11,7 @@
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | Windows（v3.2） | [`beiba-win64-v3.2.exe`](https://github.com/lubaiye/beiba/releases/latest) | 原生桌面程序，免安装、启动即全屏、左下角退出；exe 未签名，首次运行若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
-| 安卓（v2.6） | [`beiba-v2.6.apk`](https://github.com/lubaiye/beiba/releases/latest) | 竖屏 WebView 壳，同签名覆盖安装不丢进度 |
+| 安卓（v2.7） | [`beiba-v2.7.apk`](https://github.com/lubaiye/beiba/releases/latest) | 竖屏 WebView 壳，同签名覆盖安装不丢进度 |
 | 网页版 | https://lubaiye.github.io/beiba/ | 不用安装，浏览器直接开 |
 
 历史版本、更新说明和校验值都在 [Releases](https://github.com/lubaiye/beiba/releases) 里。
@@ -36,14 +36,14 @@
 
 ```
 index.html       # 全部功能，单文件（HTML + CSS + JS 内联）
-beiba-v2.6.apk   # 安卓安装包（WebView 壳，同签名覆盖安装不丢进度）
+beiba-v2.7.apk   # 安卓安装包（WebView 壳，同签名覆盖安装不丢进度）
 beiba-win64-v3.2.exe  # 电脑版原生桌面程序 v3.2（主题换肤、自定义背景与头像、全屏、左下角退出、导出/导入进度、检查更新）
 README.md
 ```
 
 ## 安卓安装包
 
-`beiba-v2.6.apk`：包名 `com.lubaiye.gjg`，versionCode 17 / versionName 2.6，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
+`beiba-v2.7.apk`：包名 `com.lubaiye.gjg`，versionCode 18 / versionName 2.7，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
 
 ## 数据存储
 
