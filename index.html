@@ -420,6 +420,8 @@
   .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px }
   .pagehd h3{ font-size:19px; font-weight:800; letter-spacing:.3px; margin:0 }
   .pagehd .cnt{ font-size:12px; color:var(--muted) }
+.pagehd .anexp{ margin-left:auto; display:flex; gap:8px; align-items:center }
+.pagehd .anexp button{ padding:7px 12px; font-size:12.5px; border-radius:9px; cursor:pointer; white-space:nowrap }
 
   /* 签到 */
   .ckhero{
@@ -1070,7 +1072,12 @@
 <!-- ===== 背诵分析页 ===== -->
 <section class="page" id="viewStats">
   <div class="pagewrap">
-    <div class="pagehd"><h3>背诵分析</h3><span class="cnt" id="anBank"></span></div>
+    <div class="pagehd"><h3>背诵分析</h3><span class="cnt" id="anBank"></span>
+      <div class="anexp">
+        <button class="btn-ghost" id="anExpWrong" type="button">导出错题本</button>
+        <button class="btn-ghost" id="anExpStat" type="button">导出统计</button>
+      </div>
+    </div>
 
     <div class="ancard">
       <div class="anhero">
@@ -1179,7 +1186,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.4 · 电脑版 v3.0</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.5 · 电脑版 v3.1</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1188,10 +1195,10 @@
              href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
              rel="noopener">安卓安装包（走下载页）</a>
           <a class="dlbtn" id="exeDl"
-             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Lss8bNQUQoAWKjxvbjpcPxQun5d"
-             rel="noopener">电脑版 .exe（Windows · v3.0）</a>
+             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vlyab6PCSoJFDFxUxuIc12munkh"
+             rel="noopener">电脑版 .exe（Windows · v3.1）</a>
         </div>
-        <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.0 是原生桌面程序，启动即全屏、左下角有退出按钮；单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
+        <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.1 是原生桌面程序，启动即全屏、左下角有退出按钮；单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
       </div>
     </details>
 
@@ -3695,6 +3702,119 @@ document.getElementById("syncFilePick").addEventListener("change", e => {
 /* ==================================================================
    背诵分析：当前题库的掌握情况
    ================================================================== */
+
+/* ---------- 导出错题本 / 统计（txt） ---------- */
+function dlText(name, text){
+  try{
+    const blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); }, 2000);
+    toast("已导出 " + name);
+    return true;
+  }catch(e){
+    try{ copyText(text); toast("浏览器不支持直接下载，内容已复制到剪贴板"); }catch(e2){ toast("导出失败：" + e.message); }
+    return false;
+  }
+}
+function exportHead(title){
+  const L = [];
+  L.push("背吧 · " + title);
+  L.push("导出时间：" + new Date().toLocaleString("zh-CN", { hour12: false }));
+  L.push("题库：" + (bankLabel() ? bankLabel() + "（" + N + " 题）" : "内置 " + N + " 题") + "｜通关标准：答对 " + TARGET + " 次");
+  L.push("==========================================================");
+  L.push("");
+  return L.join("\r\n");
+}
+function dayFile(){
+  const d = new Date();
+  const p = function(x){ return (x < 10 ? "0" : "") + x; };
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+function exportWrongBook(){
+  if(!BANK || !S){ toast("题目还没加载好"); return; }
+  const idx = [];
+  for(let i = 0; i < N; i++) if((S.wrongN[i] || 0) > 0) idx.push(i);
+  idx.sort((a, b) => (S.wrongN[b] || 0) - (S.wrongN[a] || 0));
+  let t = exportHead("错题本");
+  if(!idx.length){
+    t += "还没有错题记录，继续保持。";
+  }else{
+    t += "共 " + idx.length + " 道错题，按错的次数从多到少排列：\r\n\r\n";
+    idx.forEach((i, k) => {
+      const q = BANK[i];
+      t += (k + 1) + ". [" + (q.c || "未分章") + "] 错 " + (S.wrongN[i] || 0) + " 次｜已答对 " + (S.mastery[i] || 0) + "/" + TARGET + " 次\r\n";
+      t += "   " + q.q + "\r\n";
+      (q.o || []).forEach((opt, j) => {
+        if(opt == null) return;
+        t += "   " + LETTERS[j] + ". " + opt + (j === q.a ? "   ← 正确答案" : "") + "\r\n";
+      });
+      t += "\r\n";
+    });
+  }
+  dlText("背吧-错题本-" + dayFile() + ".txt", t);
+}
+function exportStats(){
+  if(!BANK || !S){ toast("题目还没加载好"); return; }
+  let t = exportHead("背诵统计");
+  let passed = 0, wrongSum = 0;
+  for(let i = 0; i < N; i++){
+    if((S.mastery[i] || 0) >= TARGET) passed++;
+    wrongSum += (S.wrongN[i] || 0);
+  }
+  const ans = S.answered || 0, ok = S.correct || 0;
+  const rate = ans ? Math.round(100 * ok / ans) : 0;
+  const ck = (typeof CK !== "undefined" && CK && Array.isArray(CK.dates)) ? CK.dates : [];
+
+  t += "【总览】\r\n";
+  t += "  已归档：" + passed + " / " + N + " 题（" + Math.round(100 * passed / Math.max(1, N)) + "%）\r\n";
+  t += "  累计作答：" + ans + " 次，正确 " + ok + " 次，正确率 " + rate + "%\r\n";
+  t += "  错题总数：" + wrongSum + " 次，涉及 " + (function(){ let c = 0; for(let i = 0; i < N; i++) if((S.wrongN[i] || 0) > 0) c++; return c; })() + " 道题\r\n";
+  t += "  签到：" + ck.length + " 天\r\n\r\n";
+
+  const chs = [];
+  for(let i = 0; i < N; i++){ const c = BANK[i].c || "未分章"; if(chs.indexOf(c) < 0) chs.push(c); }
+  t += "【章节】\r\n";
+  chs.forEach(function(c){
+    let tot = 0, done = 0, w = 0;
+    for(let i = 0; i < N; i++){
+      if((BANK[i].c || "未分章") !== c) continue;
+      tot++; w += (S.wrongN[i] || 0);
+      if((S.mastery[i] || 0) >= TARGET) done++;
+    }
+    t += "  " + c + "：" + done + " / " + tot + " 已归档，累计错 " + w + " 次\r\n";
+  });
+  t += "\r\n";
+
+  const bad = [];
+  for(let i = 0; i < N; i++) if((S.wrongN[i] || 0) > 0) bad.push(i);
+  bad.sort((a, b) => (S.wrongN[b] || 0) - (S.wrongN[a] || 0));
+  t += "【最容易错的题】\r\n";
+  if(!bad.length) t += "  暂无错题\r\n";
+  bad.slice(0, 10).forEach(function(i, k){
+    t += "  " + (k + 1) + ". 错 " + (S.wrongN[i] || 0) + " 次 [" + (BANK[i].c || "未分章") + "] " + BANK[i].q + "\r\n";
+  });
+  t += "\r\n";
+
+  const todo = [];
+  for(let i = 0; i < N; i++) if((S.mastery[i] || 0) < TARGET) todo.push(i);
+  t += "【还没归档的题】共 " + todo.length + " 道\r\n";
+  todo.slice(0, 30).forEach(function(i, k){
+    t += "  " + (k + 1) + ". [" + (BANK[i].c || "未分章") + "] " + BANK[i].q + "（已答对 " + (S.mastery[i] || 0) + " 次）\r\n";
+  });
+  if(todo.length > 30) t += "  …… 还有 " + (todo.length - 30) + " 道，去分析页点格子看\r\n";
+  dlText("背吧-统计-" + dayFile() + ".txt", t);
+}
+(function(){
+  const b1 = document.getElementById("anExpWrong");
+  const b2 = document.getElementById("anExpStat");
+  if(b1) b1.addEventListener("click", exportWrongBook);
+  if(b2) b2.addEventListener("click", exportStats);
+})();
+
 function renderStats(){
   if(!BANK || !S) return;
   const n = BANK.length;
