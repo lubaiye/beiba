@@ -131,15 +131,18 @@
     flex:none; width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
     font-size:13px;font-weight:800; background:#f4f1ea; color:#8d8577; transition:.15s; margin-top:1px;
   }
-  .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fcfefd; transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28)}
-  .opt:hover:not(:disabled) .ltr{ background:var(--accent-soft); color:var(--accent) }
+  /* hover 高亮只在真用鼠标的桌面上生效：触屏没有 hover，避免选项残留绿底被误看成"已选中" */
+  @media (hover:hover) and (pointer:fine){
+    .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fcfefd; transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28)}
+    .opt:hover:not(:disabled) .ltr{ background:var(--accent-soft); color:var(--accent) }
+    /* 刚渲染的瞬间不受鼠标位置影响，避免同一条选项时白时绿 */
+    .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink); box-shadow:0 1px 2px rgba(27,36,48,.025)}
+    .options.nohover .opt:hover:not(:disabled) .ltr{background:#f4f1ea; color:#8d8577}
+  }
   .opt:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 6px -2px rgba(31,111,92,.2) }
   .opt:disabled{cursor:default}
   .opt:focus{outline:none}
   .opt:focus-visible{outline:2px solid var(--accent-line2); outline-offset:2px}
-  /* 刚渲染的瞬间不受鼠标位置影响，避免同一条选项时白时绿 */
-  .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink); box-shadow:0 1px 2px rgba(27,36,48,.025)}
-  .options.nohover .opt:hover:not(:disabled) .ltr{background:#f4f1ea; color:#8d8577}
   .opt.correct{border-color:var(--accent-line2); background:var(--good-soft)}
   .opt.correct .ltr{background:var(--good); color:#fff}
   .opt.wrong{border-color:#f0b8b1; background:var(--bad-soft)}
@@ -390,7 +393,6 @@
     footer{ max-width:1000px; margin:0 auto; padding:12px 28px 42px; font-size:12px }
     .gear{ cursor:pointer }
     button, .opt, .tab, .thcard, .anwrow, details.acc > summary{ cursor:pointer }
-    .opt:hover{ border-color:var(--accent-line2); background:#fff }
     .navbtn:hover{ border-color:var(--accent-line2); color:var(--accent-ink) }
 
     /* 独立页：更宽 + 双列 */
@@ -1221,7 +1223,7 @@
              href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
              rel="noopener">安卓安装包（走下载页）</a>
           <a class="dlbtn" id="exeDl"
-             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VDuVbOFiAo6FRRxqC38cnufjnxe"
+             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XdXObCqBloqtLVx2gEmcnkX8nFg"
              rel="noopener">电脑版 .exe（Windows · v3.1）</a>
         </div>
         <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.1 是原生桌面程序，启动即全屏、左下角有退出按钮；单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
@@ -1901,6 +1903,25 @@ const viewQuiz  = document.getElementById("quizView");
 const viewDone  = document.getElementById("doneView");
 const rvModal   = document.getElementById("rvModal");
 
+/* ---------- 选项高亮防误判 ----------
+   翻题时如果指针刚好停在某条选项上，它就一直是 hover 绿底，看着像"已经选了"。
+   做法：题一渲染就把 hover 压住，等指针真的移动 8px 以上才放开；触屏设备靠 CSS 关掉 hover。 */
+let ptrX = -9999, ptrY = -9999;
+document.addEventListener("pointermove", (e) => {
+  ptrX = e.clientX; ptrY = e.clientY;
+  if(e.pointerType && e.pointerType !== "mouse") return;
+  if(!elOpts.classList.contains("nohover")) return;
+  if(Math.abs(ptrX - (elOpts._px || 0)) + Math.abs(ptrY - (elOpts._py || 0)) > 8)
+    elOpts.classList.remove("nohover");
+}, {passive:true});
+document.addEventListener("pointerdown", (e) => { ptrX = e.clientX; ptrY = e.clientY; }, {passive:true});
+
+function freezeOptHover(){
+  clearTimeout(elOpts._ht);
+  elOpts._px = ptrX; elOpts._py = ptrY;
+  elOpts.classList.add("nohover");
+}
+
 /* ---------- 整体复习（全部通关后，把整本题库按顺序重新做一遍） ---------- */
 let reviewMode = false;
 let reviewIdx = 0;
@@ -2028,10 +2049,7 @@ function renderQuestion(dir){
   elFb.innerHTML = "";
 
   elOpts.innerHTML = "";
-  // 刚渲染的 400ms 内屏蔽 hover 效果，避免鼠标停留导致某条选项颜色发虚
-  elOpts.classList.add("nohover");
-  clearTimeout(elOpts._ht);
-  elOpts._ht = setTimeout(() => elOpts.classList.remove("nohover"), 400);
+  freezeOptHover();
 
   item.o.forEach((text, idx) => {
     const b = document.createElement("button");
@@ -2070,9 +2088,7 @@ function renderReview(dir){
   elFb.innerHTML = "";
 
   elOpts.innerHTML = "";
-  elOpts.classList.add("nohover");
-  clearTimeout(elOpts._ht);
-  elOpts._ht = setTimeout(() => elOpts.classList.remove("nohover"), 400);
+  freezeOptHover();
   item.o.forEach((text, idx) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -4199,4 +4215,5 @@ bootFlow();
 </script>
 </body>
 </html>
+
 
