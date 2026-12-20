@@ -115,6 +115,24 @@
   .dots i{width:8px;height:8px;border-radius:50%;background:#e4e0d7;display:block;transition:.2s}
   .dots i.on{background:var(--accent)}
   .dots span{font-size:11px;color:var(--muted);margin-left:4px}
+  /* ===== 题型筛选（答题卡上方） ===== */
+  .filterbar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px }
+  .fchip{
+    display:inline-flex; align-items:center; gap:7px;
+    font:inherit; font-size:13.5px; font-weight:600; color:var(--muted); line-height:1;
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 14px; cursor:pointer;
+    transition:color .15s ease, background .15s ease, border-color .15s ease, box-shadow .18s ease;
+  }
+  .fchip b{ font-size:11.5px; font-weight:700; color:#a49b8b; font-variant-numeric:tabular-nums; letter-spacing:.2px }
+  .fchip:hover{ color:var(--ink); border-color:#cfc9bd }
+  .fchip.on{ color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:0 8px 18px -10px rgba(31,111,92,.65) }
+  .fchip.on b{ color:rgba(255,255,255,.9) }
+  .fchip.on:hover{ color:#fff; background:var(--accent-2); border-color:var(--accent-2) }
+  @media (max-width:560px){
+    .filterbar{ gap:6px; margin-bottom:10px }
+    .fchip{ font-size:12.5px; padding:7px 11px; gap:5px }
+    .fchip b{ font-size:11px }
+  }
   .qtext{
     font-size:20px; line-height:1.72; font-weight:500; letter-spacing:.2px;
     margin-bottom:24px; text-wrap:pretty;
@@ -1024,6 +1042,12 @@
 </header>
 
 <main>
+  <!-- ===== 题型筛选（第一栏「背吧」上方） ===== -->
+  <div class="filterbar" id="filterBar" role="group" aria-label="按题型筛题">
+    <button class="fchip on" type="button" data-f="all">全部 <b></b></button>
+    <button class="fchip" type="button" data-f="choice">选择题 <b></b></button>
+    <button class="fchip" type="button" data-f="open">填空 / 简答 <b></b></button>
+  </div>
   <!-- ===== 答题视图 ===== -->
   <section class="card" id="quizView">
     <div class="qmeta">
@@ -1045,7 +1069,7 @@
   <!-- ===== 完成视图 ===== -->
   <section class="card" id="doneView">
     <div class="done-emoji">🏁</div>
-    <h2>全部通关，题库已清空</h2>
+    <h2 id="doneTitle">全部通关，题库已清空</h2>
     <p class="done-sub" id="doneSub"></p>
     <div class="done-grid">
       <div class="done-cell"><div class="k">总题数</div><div class="v" id="doneTotal">0</div></div>
@@ -1822,7 +1846,7 @@ function peekProgress(id, len){
 }
 
 function loadState(id){
-  const base = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:[], shuffle:false };
+  const base = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:[], shuffle:false, typeFilter:"all" };
   try{
     let raw = localStorage.getItem(SPREFIX + id);
     // 老版本只有一份存档，迁移给内置题库，避免升级后进度丢失
@@ -1848,7 +1872,8 @@ function loadState(id){
       correct: Number(v.correct) || 0,
       startedAt: Number(v.startedAt) || Date.now(),
       fav: Array.isArray(v.fav) ? [...new Set(v.fav.map(Number).filter(i => i >= 0 && i < N))] : [],
-      shuffle: v.shuffle === true
+      shuffle: v.shuffle === true,
+      typeFilter: (v.typeFilter === "choice" || v.typeFilter === "open") ? v.typeFilter : "all"
     };
   }catch(e){ return base; }
 }
@@ -1864,8 +1889,65 @@ function shuffle(arr){
   }
   return arr;
 }
+/* 题型筛选：all 全部 / choice 选择题 / open 填空·简答 */
+function typeMatch(i){
+  const f = S.typeFilter || "all";
+  if(f === "all") return true;
+  return f === "open" ? isOpen(BANK[i]) : !isOpen(BANK[i]);
+}
+function typeStat(f){
+  let total = 0, pass = 0;
+  for(let i = 0; i < N; i++){
+    const hit = f === "all" ? true : (f === "open" ? isOpen(BANK[i]) : !isOpen(BANK[i]));
+    if(!hit) continue;
+    total++;
+    if(S.mastery[i] >= TARGET) pass++;
+  }
+  return { total, pass };
+}
 function buildQueue(){
-  queue = shuffle(BANK.map((_, i) => i).filter(i => S.mastery[i] < TARGET));
+  queue = shuffle(BANK.map((_, i) => i).filter(i => S.mastery[i] < TARGET && typeMatch(i)));
+}
+
+/* ---------- 题型筛选条 ---------- */
+function renderFilterBar(){
+  const bar = document.getElementById("filterBar");
+  if(!bar) return;
+  /* 换到没有这类题的题库时自动回到「全部」 */
+  if(S.typeFilter !== "all" && typeStat(S.typeFilter).total === 0) S.typeFilter = "all";
+  bar.querySelectorAll(".fchip").forEach(b => {
+    const f = b.dataset.f;
+    b.classList.toggle("on", (S.typeFilter || "all") === f);
+    const st = typeStat(f);
+    const cnt = b.querySelector("b");
+    if(cnt) cnt.textContent = st.pass + "/" + st.total;
+  });
+}
+function setTypeFilter(f){
+  if(f !== "all" && f !== "choice" && f !== "open") f = "all";
+  if((S.typeFilter || "all") === f){ renderFilterBar(); return; }
+  S.typeFilter = f;
+  saveState();
+  renderFilterBar();
+  clearTimeout(timer);
+  if(reviewMode) leaveReview();
+  queue = []; history = []; picks = {}; orders = {}; current = -1; locked = false;
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  const st = typeStat(f);
+  if(st.total === 0){
+    toast("这份题库里没有" + (f === "open" ? "填空 / 简答" : "选择题"));
+    S.typeFilter = "all";
+    saveState();
+    renderFilterBar();
+    buildQueue();
+    goNext();
+    return;
+  }
+  if(st.pass >= st.total){ showDone(); return; }
+  buildQueue();
+  goNext();
+  toast(f === "all" ? "显示全部题型" : (f === "open" ? "只看填空 / 简答" : "只看选择题"));
 }
 
 /* ---------- 顶栏 ---------- */
@@ -1878,6 +1960,7 @@ function renderHeader(){
   elTotal.textContent = N;
   elPass.textContent = p;
   elProg.style.width = (p / N * 100).toFixed(1) + "%";
+  renderFilterBar();
 }
 
 /* ---------- 收藏 ---------- */
@@ -2619,8 +2702,14 @@ function showDone(){
   document.getElementById("doneAnswered").textContent = S.answered;
   document.getElementById("doneAcc").textContent =
     (S.answered ? Math.round(S.correct / S.answered * 100) : 100) + "%";
-  document.getElementById("doneSub").textContent =
-    `${N} 道题每题答对 ${TARGET} 次，全部归档完成。本机累计作答 ${S.answered} 次，用时约 ${mins} 分钟。`;
+  const f = S.typeFilter || "all";
+  const fst = typeStat(f);
+  const onlyType = f !== "all" && fst.total > 0 && fst.pass >= fst.total && passedCount() < N;
+  const dt = document.getElementById("doneTitle");
+  if(dt) dt.textContent = onlyType ? "这个题型已经背完了" : "全部通关，题库已清空";
+  document.getElementById("doneSub").textContent = onlyType
+    ? `${f === "open" ? "填空 / 简答" : "选择题"} ${fst.total} 道已全部背完。全库还有 ${N - passedCount()} 道没通关，点上面的「全部」继续背。`
+    : `${N} 道题每题答对 ${TARGET} 次，全部归档完成。本机累计作答 ${S.answered} 次，用时约 ${mins} 分钟。`;
   renderDoneWrong();
   renderHeader();
 }
@@ -2665,7 +2754,7 @@ function renderDoneWrong(){
 
 function resetAll(){
   leaveReview();
-  S = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:S.fav.slice(), shuffle:S.shuffle === true };
+  S = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:S.fav.slice(), shuffle:S.shuffle === true, typeFilter:S.typeFilter || "all" };
   orders = {};
   saveState();
   queue = [];
@@ -3935,6 +4024,10 @@ document.querySelectorAll(".tabbar .tab").forEach(b => {
   b.addEventListener("click", () => showTab(b.dataset.tab));
 });
 
+document.querySelectorAll("#filterBar .fchip").forEach(b => {
+  b.addEventListener("click", () => setTypeFilter(b.dataset.f));
+});
+
 /* ==================================================================
    每日签到
    ================================================================== */
@@ -4649,7 +4742,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.3";
+const APP_VER = "3.4";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
