@@ -627,6 +627,26 @@
   .acc[open] .accarrow{ transform:rotate(-90deg); color:var(--accent) }
   .accbd{ padding:2px 14px 14px; border-top:1px solid #f2efe8 }
 
+  /* 设置页分组 */
+  .grp{ margin-top:16px }
+  .grp h4{
+    display:flex; align-items:center; gap:8px;
+    margin:0 0 4px 2px; font-size:11.5px; font-weight:600;
+    color:var(--muted); letter-spacing:1.2px;
+  }
+  .grp h4::after{ content:""; flex:1; height:1px; background:var(--line); opacity:.75 }
+  .grp .acc{ margin-top:8px }
+  .gitlinks{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px }
+  .gitlinks a{
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); border-radius:10px; padding:11px 8px;
+    font-size:12.5px; color:var(--ink); text-decoration:none; background:#fffdfa;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .gitlinks a:hover{ border-color:var(--accent-line2); color:var(--accent); background:#fff }
+  .gitline{ margin-top:10px; font-size:11.5px; color:var(--muted); line-height:1.7 }
+  .gitline b{ color:var(--ink); font-weight:600 }
+
   .banklist{ display:flex; flex-direction:column; gap:8px; margin-top:12px }
   .bankrow{
     border:1px solid var(--line); border-radius:12px; padding:11px 13px;
@@ -1140,6 +1160,8 @@
 
     <div class="setnow" id="setNow"></div>
 
+    <div class="grp">
+      <h4>题库与目标</h4>
     <details class="acc" id="accBank">
       <summary>
         <span class="accico">📚</span>
@@ -1183,6 +1205,10 @@
       </div>
     </details>
 
+    </div>
+
+    <div class="grp">
+      <h4>安装与数据搬家</h4>
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
@@ -1195,7 +1221,7 @@
              href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
              rel="noopener">安卓安装包（走下载页）</a>
           <a class="dlbtn" id="exeDl"
-             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vlyab6PCSoJFDFxUxuIc12munkh"
+             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VDuVbOFiAo6FRRxqC38cnufjnxe"
              rel="noopener">电脑版 .exe（Windows · v3.1）</a>
         </div>
         <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.1 是原生桌面程序，启动即全屏、左下角有退出按钮；单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
@@ -1225,6 +1251,10 @@
       </div>
     </details>
 
+    </div>
+
+    <div class="grp">
+      <h4>外观</h4>
     <details class="acc" id="accTheme">
       <summary>
         <span class="accico">🎨</span>
@@ -1261,6 +1291,10 @@
       </div>
     </details>
 
+    </div>
+
+    <div class="grp">
+      <h4>关于与反馈</h4>
     <details class="acc" id="accFb">
       <summary>
         <span class="accico">💬</span>
@@ -1283,14 +1317,44 @@
       </div>
     </details>
 
-    <div class="setrow" style="margin-top:14px">
-      <button class="mini" id="btnFootBack" type="button">重新显示操作提示</button>
-      <span class="settip">题目下面那段「点选项作答 · 左滑下一题…」被关掉后，点这里恢复。</span>
-    </div>
+    <details class="acc" id="accGit">
+      <summary>
+        <span class="accico">🐙</span>
+        <span class="accmain"><b>GitHub 仓库</b><small>github.com/lubaiye/beiba</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="gitlinks">
+          <a href="https://github.com/lubaiye/beiba" target="_blank" rel="noopener">仓库主页</a>
+          <a href="https://github.com/lubaiye/beiba/releases" target="_blank" rel="noopener">下载 Releases</a>
+          <a href="https://github.com/lubaiye/beiba/issues" target="_blank" rel="noopener">问题反馈 Issue</a>
+          <a href="https://lubaiye.github.io/beiba/" target="_blank" rel="noopener">Pages 网页版</a>
+        </div>
+        <div class="gitline">
+          公开仓库 <b>lubaiye/beiba</b>：网页版源码、安卓安装包、电脑版 exe 和历史 Release 都在里面。<br>
+          用 Pages 打开的是同一份网页版；打不开或想提问题，直接去 Issue 里说就行。
+        </div>
+      </div>
+    </details>
 
-    <div class="setrow" style="margin-top:14px">
-      <button class="mini" id="btnReset2" type="button">重置当前题库进度</button>
-      <span class="settip">只清掉这份题库的掌握度，收藏本和签到记录都保留。</span>
+    <details class="acc" id="accMisc">
+      <summary>
+        <span class="accico">🧹</span>
+        <span class="accmain"><b>其他</b><small>操作提示、重置本份题库进度</small></span>
+        <span class="accarrow">›</span>
+      </summary>
+      <div class="accbd">
+        <div class="setrow">
+          <button class="mini" id="btnFootBack" type="button">重新显示操作提示</button>
+          <span class="settip">题目下面那段「点选项作答 · 左滑下一题…」被关掉后，点这里恢复。</span>
+        </div>
+
+        <div class="setrow" style="margin-top:12px">
+          <button class="mini" id="btnReset2" type="button">重置当前题库进度</button>
+          <span class="settip">只清掉这份题库的掌握度，收藏本和签到记录都保留。</span>
+        </div>
+      </div>
+    </details>
     </div>
   </div>
 </section>
@@ -4135,3 +4199,4 @@ bootFlow();
 </script>
 </body>
 </html>
+
