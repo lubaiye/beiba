@@ -217,6 +217,8 @@
   }
   .navbtn:hover:not(:disabled){ border-color:var(--accent-line2); color:var(--accent); background:#fbfefc }
   .navbtn:disabled{ opacity:.4; cursor:default }
+  /* 已作答时反馈区已经有大的「下一题」，底部就不再重复一个 */
+  #quizView.locked #btnNext{ display:none }
   .navhint{ margin:0 auto; font-size:11.5px; color:#a49c8d; letter-spacing:.4px; text-align:center }
   /* ===== 整体复习 ===== */
   .navexit{ display:none }
@@ -1214,7 +1216,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.5 · 电脑版 v3.2</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.6 · 电脑版 v3.2</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -2047,6 +2049,7 @@ function renderQuestion(dir){
   renderDots(current);
   elQ.textContent = item.q;
   elFb.innerHTML = "";
+  viewQuiz.classList.remove("locked");
 
   elOpts.innerHTML = "";
   freezeOptHover();
@@ -2065,6 +2068,7 @@ function renderQuestion(dir){
     locked = true;
     paintOptions(pick);
     renderFeedback(pick, true);
+    viewQuiz.classList.add("locked");
   }else{
     locked = false;
   }
@@ -2086,6 +2090,7 @@ function renderReview(dir){
     (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
   elQ.textContent = item.q;
   elFb.innerHTML = "";
+  viewQuiz.classList.remove("locked");
 
   elOpts.innerHTML = "";
   freezeOptHover();
@@ -2134,6 +2139,7 @@ function reviewAnswer(idx){
   }
 
   renderReviewFeedback(idx, false);
+  viewQuiz.classList.add("locked");
   updateReviewLabel();
   timer = ok ? setTimeout(goNext, 400) : null;
 }
@@ -2265,6 +2271,7 @@ function answer(idx){
   }
   renderDots(current);
   renderFeedback(idx, false);
+  viewQuiz.classList.add("locked");
 
   saveState();
   renderHeader();
@@ -2307,7 +2314,7 @@ function resetAll(){
   picks = {};
   current = -1;
   viewDone.style.display = "none";
-  viewQuiz.style.display = "flex";
+  if(curTab === "quiz") viewQuiz.style.display = "flex";   // 在设置页点重置时不要把答题卡抢到前面
   renderHeader();
   goNext();
 }
@@ -2672,10 +2679,11 @@ function applyBank(list, label, isBuiltin){
   queue = []; history = []; picks = {}; current = -1; locked = false;
   leaveReview();
   viewDone.style.display = "none";
-  viewQuiz.style.display = "flex";
+  if(curTab === "quiz") viewQuiz.style.display = "flex";   // 在设置页切题库时保持当前页
   renderHeader();
   renderFavCount();
   updateBankLabel();
+  if(curTab === "set") renderSet();   // 停在设置页时把题库信息刷成新的
   buildQueue();
   goNext();
 
@@ -2942,15 +2950,22 @@ function setTarget(n){
   if(reviewMode){ renderQuestion(0); return; }   // 复习中只更新标签
 
   const pass = passedCount();
-  if(viewDone.style.display !== "none"){
-    if(pass < N){ leaveReview(); viewDone.style.display = "none"; viewQuiz.style.display = "flex"; queue = []; buildQueue(); goNext(); }
+  queue = []; history = []; picks = {};
+
+  /* 人在设置 / 分析 / 签到时，只按新标准重算队列，绝不把答题卡片抢到前面盖住当前页 */
+  if(curTab !== "quiz"){
+    if(pass < N){ buildQueue(); if(queue.length){ current = queue.shift(); renderQuestion(0); } }
+    toast(`通关标准已改成每题答对 ${TARGET} 次，进度按新标准重新计算`);
     return;
   }
-  queue = []; history = []; picks = {};
-  viewDone.style.display = "none";
-  viewQuiz.style.display = "flex";
-  buildQueue();
-  goNext();
+
+  if(pass >= N){ showDone(); }
+  else{
+    viewDone.style.display = "none";
+    viewQuiz.style.display = "flex";
+    buildQueue();
+    goNext();
+  }
   toast(`通关标准已改成每题答对 ${TARGET} 次，进度按新标准重新计算`);
 }
 
@@ -4215,6 +4230,7 @@ bootFlow();
 </script>
 </body>
 </html>
+
 
 
 
