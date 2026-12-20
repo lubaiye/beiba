@@ -11,7 +11,7 @@
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | Windows（v3.2） | [`beiba-win64-v3.2.exe`](https://github.com/lubaiye/beiba/releases/latest) | 原生桌面程序，免安装、启动即全屏、左下角退出；exe 未签名，首次运行若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
-| 安卓（v3.0） | [豆包下载页](https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z) | 竖屏 WebView 壳，同签名覆盖安装不丢进度；安装包放下载页 |
+| 安卓（v3.0） | [`beiba-v3.0.apk`](https://github.com/lubaiye/beiba/releases/download/v3.2/beiba-v3.0.apk) | 竖屏 WebView 壳，同签名覆盖安装不丢进度 |
 | 网页版 | https://lubaiye.github.io/beiba/ | 不用安装，浏览器直接开 |
 
 历史版本、更新说明和校验值都在 [Releases](https://github.com/lubaiye/beiba/releases) 里。
