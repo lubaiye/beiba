@@ -229,7 +229,17 @@
     font-size:11.5px; font-weight:700; letter-spacing:.4px; color:var(--accent);
     background:#e9f6f1; border:1px solid var(--accent-line); border-radius:999px; padding:3px 10px;
   }
-  .done-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }  .btn-second{
+  .done-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+  .done-wrong{ margin:0 0 18px; border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:#faf9f5; text-align:left }
+  .done-wrong .dw-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:8px }
+  .done-wrong .dw-head b{ font-size:15px; color:var(--ink) }
+  .done-wrong .dw-head small{ font-size:12px; color:var(--muted) }
+  .done-wrong .dw-item{ display:flex; gap:9px; align-items:flex-start; padding:8px 0; border-top:1px dashed var(--line); cursor:pointer }
+  .done-wrong .dw-item:first-child{ border-top:0 }
+  .done-wrong .dw-item input{ margin:3px 0 0; width:15px; height:15px; flex:0 0 auto; accent-color:var(--accent) }
+  .done-wrong .dw-item .dwt{ font-size:13.5px; line-height:1.55; color:var(--ink) }
+  .done-wrong .dw-item .dwn{ display:inline-block; font-size:11.5px; color:var(--bad); margin-left:6px; white-space:nowrap }
+  .done-wrong .dw-acts{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap }  .btn-second{
     border:1px solid var(--line); background:#fff; color:#3d4753; font:inherit;
     font-weight:600; font-size:15px; padding:12px 24px; border-radius:12px; cursor:pointer; transition:.15s;
   }
@@ -939,158 +949,6 @@
     border:3px solid transparent; background-clip:content-box;
   }
   *::-webkit-scrollbar-thumb:hover{ background:rgba(27,36,48,.3); background-clip:content-box }
-
-  /* ==================================================================
-     界面风格（8 套）：只改圆角 / 阴影 / 描边 / 材质 / 松紧，
-     颜色仍然由「主题」决定，两者可以自由组合
-     ================================================================== */
-  .uigrid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:9px }
-  @media (min-width:560px){ .uigrid{ grid-template-columns:repeat(4, 1fr) } }
-  .uicard{
-    border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px;
-    cursor:pointer; text-align:left; font:inherit; transition:.15s; min-width:0;
-  }
-  .uicard:hover{ border-color:var(--accent-line2); transform:translateY(-1px) }
-  .uicard.on{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft) }
-  .uiprev{
-    display:block; height:38px; border-radius:10px; padding:7px 8px; margin-bottom:7px;
-    background:linear-gradient(135deg, var(--accent-soft), #ffffff);
-    border:1px solid var(--line); overflow:hidden;
-  }
-  .uiprev i{ display:block; height:7px; border-radius:4px; background:#fff; border:1px solid var(--line) }
-  .uiprev i + i{ margin-top:5px; width:66% }
-  .uiname{ display:block; font-size:11.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-  .uiname small{ display:block; font-weight:400; font-size:10px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-  /* 预览缩略：各风格的形状差异 */
-  .uicard[data-ui="round"] .uiprev{ border-radius:18px }
-  .uicard[data-ui="round"] .uiprev i{ border-radius:8px; height:8px }
-  .uicard[data-ui="sharp"] .uiprev{ border-radius:2px }
-  .uicard[data-ui="sharp"] .uiprev i{ border-radius:1px }
-  .uicard[data-ui="outline"] .uiprev{ background:#fff; border:2px solid var(--accent-line) }
-  .uicard[data-ui="outline"] .uiprev i{ border-radius:8px; border-color:var(--accent-line) }
-  .uicard[data-ui="glass"] .uiprev{ background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.85)); border-radius:14px }
-  .uicard[data-ui="glass"] .uiprev i{ background:rgba(255,255,255,.75) }
-  .uicard[data-ui="paper"] .uiprev{ background:#fffdf6; border-style:dashed; border-radius:4px }
-  .uicard[data-ui="paper"] .uiprev i{ border-style:dashed; border-radius:2px; background:#fffdf6 }
-  .uicard[data-ui="compact"] .uiprev{ height:30px; padding:5px 7px; border-radius:8px }
-  .uicard[data-ui="compact"] .uiprev i{ height:5px }
-  .uicard[data-ui="compact"] .uiprev i + i{ margin-top:4px }
-  .uicard[data-ui="large"] .uiprev i{ height:10px }
-  .uicard[data-ui="large"] .uiprev i + i{ height:9px; margin-top:6px }
-
-  /* 2 大圆润：大圆角 + 柔和大阴影 + 宽松留白 */
-  html[data-ui="round"] .card{
-    border-radius:34px; padding:38px 38px 32px;
-    box-shadow:0 26px 60px rgba(27,36,48,.10), 0 6px 18px rgba(27,36,48,.05);
-  }
-  html[data-ui="round"] .acc{ border-radius:18px }
-  html[data-ui="round"] .opt{ border-radius:18px }
-  html[data-ui="round"] .opt .ltr{ border-radius:50% }
-  html[data-ui="round"] .thcard, html[data-ui="round"] .uicard{ border-radius:16px }
-  html[data-ui="round"] .setnow, html[data-ui="round"] .profile{ border-radius:18px }
-  html[data-ui="round"] .tab{ border-radius:16px }
-  html[data-ui="round"] .sheet{ border-radius:26px }
-
-  /* 3 直角硬派：贴边、细边、几乎没阴影 */
-  html[data-ui="sharp"] .card{
-    border-radius:3px; box-shadow:0 1px 0 rgba(27,36,48,.06), 0 8px 18px rgba(27,36,48,.045);
-    border-width:1.5px;
-  }
-  html[data-ui="sharp"] .card::after{ border-radius:3px }
-  html[data-ui="sharp"] .acc, html[data-ui="sharp"] .opt,
-  html[data-ui="sharp"] .thcard, html[data-ui="sharp"] .uicard,
-  html[data-ui="sharp"] .setnow, html[data-ui="sharp"] .profile,
-  html[data-ui="sharp"] .tab, html[data-ui="sharp"] .sheet,
-  html[data-ui="sharp"] .tgb, html[data-ui="sharp"] .mini, html[data-ui="sharp"] .qimg{ border-radius:3px }
-  html[data-ui="sharp"] .opt .ltr{ border-radius:3px }
-  html[data-ui="sharp"] .pava, html[data-ui="sharp"] .avatar{ border-radius:3px }
-  html[data-ui="sharp"] .uiprev{ border-radius:3px }
-
-  /* 4 线框极简：描边为主，去掉浮起感 */
-  html[data-ui="outline"] .card{
-    border-radius:10px; box-shadow:none; border:2px solid var(--accent-line); background:#fff;
-  }
-  html[data-ui="outline"] .card::after{ display:none }
-  html[data-ui="outline"] .acc{ border:2px solid var(--accent-line); border-radius:10px; box-shadow:none }
-  html[data-ui="outline"] .opt{ border-radius:10px; border-width:1.5px; box-shadow:none }
-  html[data-ui="outline"] .opt:not(.correct):not(.wrong):not(.dim){ background:transparent }
-  html[data-ui="outline"] .opt:hover:not(:disabled){ box-shadow:none; transform:none }
-  html[data-ui="outline"] .thcard, html[data-ui="outline"] .uicard{ border-radius:10px; box-shadow:none }
-  html[data-ui="outline"] .setnow, html[data-ui="outline"] .profile{ border-width:2px; box-shadow:none; border-radius:10px }
-  html[data-ui="outline"] .tabbar{ box-shadow:none; border-top:2px solid var(--accent-line) }
-
-  /* 5 磨砂玻璃：半透明卡片 + 背景模糊 */
-  html[data-ui="glass"] .card,
-  html[data-ui="glass"] .acc,
-  html[data-ui="glass"] .setnow,
-  html[data-ui="glass"] .profile,
-  html[data-ui="glass"] .sheet{
-    background:rgba(255,255,255,.52);
-    -webkit-backdrop-filter:blur(16px) saturate(1.25);
-    backdrop-filter:blur(16px) saturate(1.25);
-    border-color:rgba(255,255,255,.75);
-    border-radius:22px;
-    box-shadow:0 18px 46px rgba(27,36,48,.09);
-  }
-  html[data-ui="glass"] header{ background:rgba(255,255,255,.5); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
-  html[data-ui="glass"] .tabbar{ background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
-  html[data-ui="glass"] .opt{ border-radius:14px; background:rgba(255,255,255,.72); border-color:rgba(255,255,255,.9) }
-  html[data-ui="glass"] .opt:not(.correct):not(.wrong):not(.dim){ background:rgba(255,255,255,.72) }
-  html[data-ui="glass"] .acc[open]{ background:rgba(255,255,255,.6) }
-  html[data-ui="glass"] .thcard, html[data-ui="glass"] .uicard{ background:rgba(255,255,255,.7) }
-
-  /* 6 纸感手帐：米白纸 + 虚线，标题衬线 */
-  html[data-ui="paper"] .card,
-  html[data-ui="paper"] .acc,
-  html[data-ui="paper"] .setnow,
-  html[data-ui="paper"] .profile{
-    background:#fffdf6; border-style:dashed; border-color:#e4d9bd; border-radius:8px;
-    box-shadow:0 1px 0 rgba(120,100,60,.05), 0 10px 22px -16px rgba(90,72,40,.35);
-  }
-  html[data-ui="paper"] .card::after{ display:none }
-  html[data-ui="paper"] .opt{ background:#fffdf6; border-style:dashed; border-radius:8px }
-  html[data-ui="paper"] .opt:not(.correct):not(.wrong):not(.dim){ background:#fffdf6 }
-  html[data-ui="paper"] .pagehd h3,
-  html[data-ui="paper"] .qtext{ font-family:"Noto Serif SC", "Songti SC", Georgia, serif }
-  html[data-ui="paper"] .qtext{ letter-spacing:.2px; line-height:1.85 }
-  html[data-ui="paper"] .grp h4{ letter-spacing:1.6px }
-  html[data-ui="paper"] .thcard, html[data-ui="paper"] .uicard{ background:#fffdf6; border-style:dashed; border-radius:8px }
-  html[data-ui="paper"] .accbd{ border-top-style:dashed }
-
-  /* 7 紧凑密集：一屏尽量多放 */
-  html[data-ui="compact"] .card{ padding:18px 16px 14px; min-height:0; border-radius:16px }
-  html[data-ui="compact"] .qmeta{ margin-bottom:10px }
-  html[data-ui="compact"] .qtext{ font-size:16.5px; line-height:1.6; margin-bottom:12px }
-  html[data-ui="compact"] .options{ gap:7px }
-  html[data-ui="compact"] .opt{ padding:9px 12px; font-size:14.5px; min-height:0; border-radius:11px }
-  html[data-ui="compact"] .opt .ltr{ width:22px; height:22px; border-radius:7px; font-size:12px }
-  html[data-ui="compact"] .feedback{ margin-top:12px }
-  html[data-ui="compact"] .acc{ border-radius:10px; margin-top:7px }
-  html[data-ui="compact"] .acc summary{ padding:9px 12px }
-  html[data-ui="compact"] .accmain b{ font-size:13.5px }
-  html[data-ui="compact"] .grp{ margin-top:10px }
-  html[data-ui="compact"] .pagewrap{ padding-top:10px }
-  html[data-ui="compact"] .pagehd{ margin-bottom:10px }
-  html[data-ui="compact"] .profile{ padding:12px }
-  html[data-ui="compact"] .setnow{ padding:9px 12px; font-size:12.5px }
-  html[data-ui="compact"] .navrow{ margin-top:12px }
-
-  /* 8 大字易读：字大、行松、按钮高 */
-  html[data-ui="large"] .card{ border-radius:26px; padding:30px 26px 24px }
-  html[data-ui="large"] .qtext{ font-size:21.5px; line-height:1.92; margin-bottom:26px }
-  html[data-ui="large"] .opt{ font-size:17.5px; line-height:1.62; padding:17px 16px; min-height:58px; border-radius:16px }
-  html[data-ui="large"] .opt .ltr{ width:30px; height:30px; border-radius:10px; font-size:14px }
-  html[data-ui="large"] .feedback{ font-size:15px; line-height:1.7 }
-  html[data-ui="large"] .fb-title{ font-size:16px }
-  html[data-ui="large"] .pagehd h3{ font-size:22px }
-  html[data-ui="large"] .acc summary{ padding:15px 14px }
-  html[data-ui="large"] .accmain b{ font-size:15.5px }
-  html[data-ui="large"] .accmain small{ font-size:12.5px }
-  html[data-ui="large"] .grp h4{ font-size:12.5px }
-  html[data-ui="large"] .setnow{ font-size:14px; line-height:1.75 }
-  html[data-ui="large"] .swtext b{ font-size:15px }
-  html[data-ui="large"] .swtext small{ font-size:12.5px }
-  html[data-ui="large"] .tab .tlb{ font-size:12.5px }
 </style>
 </head>
 <body>
@@ -1146,6 +1004,13 @@
       <div class="done-cell"><div class="k">总题数</div><div class="v" id="doneTotal">0</div></div>
       <div class="done-cell"><div class="k">累计作答</div><div class="v" id="doneAnswered">0</div></div>
       <div class="done-cell"><div class="k">正确率</div><div class="v" id="doneAcc">0%</div></div>
+    </div>
+    <div class="done-wrong" id="doneWrong" style="display:none">
+      <div class="dw-head"><b>错得最多的题</b><small id="doneWrongSub"></small></div>
+      <div id="doneWrongList"></div>
+      <div class="dw-acts">
+        <button class="btn-primary" type="button" id="btnReviewWrong">一起复习这些题</button>
+      </div>
     </div>
     <div class="done-actions">
       <button class="btn-primary" id="btnReview" type="button">整体复习（把全部题目重做一遍）</button>
@@ -1399,7 +1264,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v2.6 · 电脑版 v3.2</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.0 · 电脑版 v3.2</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1454,18 +1319,6 @@
           <span>想自己配一个主色：</span>
           <label class="swpick"><input type="color" id="swCustom" value="#1f6f5c"><b>自定义主色</b></label>
         </div>
-      </div>
-    </details>
-
-    <details class="acc" id="accUI">
-      <summary>
-        <span class="accico">✨</span>
-        <span class="accmain"><b>界面风格</b><small id="accUISub">默认卡片</small></span>
-        <span class="accarrow">›</span>
-      </summary>
-      <div class="accbd">
-        <div class="uigrid" id="setUIGrid"></div>
-        <div class="settip" style="margin-top:9px">只改形状、材质和松紧，颜色还是跟着上面的「主题」走，两样可以随便搭配。</div>
       </div>
     </details>
 
@@ -2125,19 +1978,28 @@ let reviewMode = false;
 let reviewIdx = 0;
 let rpicks = {};               // 复习这一轮的作答记录：题号 → 选中项
 let RV = { answered:0, correct:0, wrong:[] };
+let rvList = [];               // 本轮复习的题目范围（题号数组）：整本 或 选中的错题
 
-function startReview(){
+function startReview(list){
   if(!BANK.length) return;
+  const ids = (Array.isArray(list) && list.length) ? list.slice() : BANK.map((_, i) => i);
+  if(!ids.length){ toast("没有可复习的题"); return; }
   reviewMode = true;
   reviewIdx = 0;
+  rvList = ids;
   rpicks = {};
   RV = { answered:0, correct:0, wrong:[] };
   history = [];
   viewDone.style.display = "none";
   viewQuiz.style.display = "flex";
   viewQuiz.classList.add("reviewmode");
-  current = 0;
+  current = rvList[0];
   renderQuestion(0);
+}
+
+function rvLabel(){
+  const name = (rvList.length === BANK.length) ? "整体复习" : "错题复习";
+  return `<span class="revlabel">${name} ${reviewIdx + 1} / ${rvList.length}</span>`;
 }
 
 function leaveReview(){
@@ -2161,7 +2023,7 @@ function finishReview(){
 /* 复习结束小结：显示本轮成绩，可把错题一键收进收藏本 */
 function showRvSummary(rv){
   const acc = Math.round(rv.correct / rv.answered * 100);
-  document.getElementById("rvCnt").textContent = `做了 ${rv.answered} / ${BANK.length} 题`;
+  document.getElementById("rvCnt").textContent = `做了 ${rv.answered} / ${rvList.length} 题`;
   document.getElementById("rvStat").innerHTML =
     `<div class="cell"><div class="k">作答</div><div class="v">${rv.answered}</div></div>` +
     `<div class="cell"><div class="k">答对</div><div class="v">${rv.correct}</div></div>` +
@@ -2208,9 +2070,9 @@ function reviewGo(d){
   if(!reviewMode) return;
   const n = reviewIdx + d;
   if(n < 0){ toast("已经是第一题了"); playAnim(-1); return; }
-  if(n >= BANK.length){ finishReview(); return; }
+  if(n >= rvList.length){ finishReview(); return; }
   reviewIdx = n;
-  current = n;
+  current = rvList[n];
   renderQuestion(d);
 }
 
@@ -2304,7 +2166,7 @@ function renderReview(dir){
   const pick = answered ? rpicks[current] : -1;
 
   elChapter.textContent = item.c;
-  elDots.innerHTML = `<span class="revlabel">整体复习 ${current + 1} / ${BANK.length}</span>` +
+  elDots.innerHTML = rvLabel() +
     (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
   elQ.textContent = item.q;
   elFb.innerHTML = "";
@@ -2385,7 +2247,7 @@ function renderReviewFeedback(pick, isRestore){
 
 function updateReviewLabel(){
   if(!reviewMode) return;
-  elDots.innerHTML = `<span class="revlabel">整体复习 ${current + 1} / ${BANK.length}</span>` +
+  elDots.innerHTML = rvLabel() +
     (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
 }
 
@@ -2524,7 +2386,46 @@ function showDone(){
     (S.answered ? Math.round(S.correct / S.answered * 100) : 100) + "%";
   document.getElementById("doneSub").textContent =
     `${N} 道题每题答对 ${TARGET} 次，全部归档完成。本机累计作答 ${S.answered} 次，用时约 ${mins} 分钟。`;
+  renderDoneWrong();
   renderHeader();
+}
+
+/* 完成页：列出错得最多的题（按答错次数降序），可勾选后一起复习 */
+function renderDoneWrong(){
+  const box = document.getElementById("doneWrong");
+  const listEl = document.getElementById("doneWrongList");
+  const sub = document.getElementById("doneWrongSub");
+  const btn = document.getElementById("btnReviewWrong");
+  if(!box || !listEl || !btn) return;
+
+  const wn = Array.isArray(S.wrongN) ? S.wrongN : [];
+  const ids = BANK.map((q, i) => i)
+    .filter(i => (wn[i] || 0) > 0)
+    .sort((a, b) => (wn[b] || 0) - (wn[a] || 0))
+    .slice(0, 10);
+
+  if(!ids.length){ box.style.display = "none"; return; }
+
+  box.style.display = "block";
+  sub.textContent = `按答错次数排前 ${ids.length} 道，默认全选，去掉哪道就取消勾选`;
+  listEl.innerHTML = ids.map(i =>
+    `<label class="dw-item"><input type="checkbox" class="dwck" value="${i}" checked>` +
+    `<span class="dwt">${escapeHtml(BANK[i].q)}<span class="dwn">错 ${wn[i] || 0} 次</span></span></label>`
+  ).join("");
+
+  const sync = () => {
+    const picked = listEl.querySelectorAll(".dwck:checked").length;
+    btn.disabled = !picked;
+    btn.textContent = picked ? `一起复习这 ${picked} 道题` : "先勾选要复习的题";
+  };
+  listEl.querySelectorAll(".dwck").forEach(c => c.addEventListener("change", sync));
+  btn.onclick = () => {
+    const sel = Array.prototype.slice.call(listEl.querySelectorAll(".dwck:checked"))
+      .map(c => Number(c.value));
+    if(!sel.length){ toast("先勾选要复习的题"); return; }
+    startReview(sel);
+  };
+  sync();
 }
 
 function resetAll(){
@@ -2564,7 +2465,7 @@ document.getElementById("btnReset").addEventListener("click", () => {
   if(confirm("确定要清空【当前题库】的掌握进度，从第 1 题重新开始吗？（收藏本会保留，其他题库的进度不受影响）")) resetAll();
 });
 document.getElementById("btnAgain").addEventListener("click", resetAll);
-document.getElementById("btnReview").addEventListener("click", startReview);
+document.getElementById("btnReview").addEventListener("click", () => startReview());
 document.getElementById("btnExitReview").addEventListener("click", exitReview);
 document.getElementById("rvClose").addEventListener("click", closeRv);
 document.getElementById("rvMask").addEventListener("click", closeRv);
@@ -3057,52 +2958,8 @@ function renderSwatches(){
   }
 }
 
-/* ---------- 界面风格（8 套）---------- */
-const UIKEY = "gjg_ui_v1";
-const UIS = [
-  { id:"classic", n:"默认卡片", d:"现在的样子" },
-  { id:"round",   n:"大圆润",   d:"大圆角、柔阴影" },
-  { id:"sharp",   n:"直角硬派", d:"贴边、几乎无阴影" },
-  { id:"outline", n:"线框极简", d:"描边为主" },
-  { id:"glass",   n:"磨砂玻璃", d:"半透明 + 模糊" },
-  { id:"paper",   n:"纸感手帐", d:"米纸 + 虚线" },
-  { id:"compact", n:"紧凑密集", d:"一屏看更多" },
-  { id:"large",   n:"大字易读", d:"字大行松" }
-];
-let UI = "classic";
-
-function findUI(id){
-  return UIS.filter(x => x.id === id)[0] || null;
-}
-
-function applyUI(id, save){
-  UI = findUI(id) ? id : "classic";
-  document.documentElement.setAttribute("data-ui", UI);
-  const sub = document.getElementById("accUISub");
-  if(sub) sub.textContent = (findUI(UI) || UIS[0]).n;
-  if(save !== false){
-    try{ localStorage.setItem(UIKEY, UI); }catch(e){}
-  }
-  renderUIGrid();
-}
-
-function renderUIGrid(){
-  const box = document.getElementById("setUIGrid");
-  if(!box) return;
-  box.innerHTML = UIS.map(u =>
-    `<button class="uicard${u.id === UI ? " on" : ""}" type="button" data-ui="${u.id}" aria-label="界面风格 ${u.n}">`
-      + `<span class="uiprev"><i></i><i></i></span>`
-      + `<span class="uiname">${u.n}<small>${u.d}</small></span></button>`
-  ).join("");
-  box.querySelectorAll(".uicard").forEach(b => b.addEventListener("click", () => {
-    if(b.dataset.ui === UI){ return; }
-    applyUI(b.dataset.ui);
-    const u = findUI(UI);
-    toast(`界面风格换成「${u ? u.n : "默认卡片"}」`);
-  }));
-}
-
-function applyBg(img, op, save){  BG_IMG = img || "";
+function applyBg(img, op, save){
+  BG_IMG = img || "";
   const layer = document.getElementById("bgLayer");
   const o = Math.max(0, Math.min(100, Number(op) || 0));
   if(layer){
@@ -3165,14 +3022,6 @@ function initAppearance(){
     if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.bg || "")) THEME_BG = t.bg;
   }catch(e){}
   applyTheme(THEME, false);
-
-  /* 界面风格：优先用存下来的，否则默认卡片 */
-  let ui = "classic";
-  try{
-    const u = localStorage.getItem(UIKEY);
-    if(u && findUI(u)) ui = u;
-  }catch(e){}
-  applyUI(ui, false);
 
   let op = 35;
   try{
