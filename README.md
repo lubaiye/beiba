@@ -11,7 +11,7 @@
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | Windows（v3.2） | [`beiba-win64-v3.2.exe`](https://github.com/lubaiye/beiba/releases/latest) | 原生桌面程序，免安装、启动即全屏、左下角退出；exe 未签名，首次运行若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
-| 安卓（v2.8） | [`beiba-v2.8.apk`](https://github.com/lubaiye/beiba/releases/latest) | 竖屏 WebView 壳，同签名覆盖安装不丢进度 |
+| 安卓（v2.9） | [豆包下载页](https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z) | 152 KB，versionCode 20 / versionName 2.9，竖屏 WebView 壳，同签名覆盖安装不丢进度 |
 | 网页版 | https://lubaiye.github.io/beiba/ | 不用安装，浏览器直接开 |
 
 历史版本、更新说明和校验值都在 [Releases](https://github.com/lubaiye/beiba/releases) 里。
@@ -22,9 +22,11 @@
 - **闯关逻辑**：答对自动跳下一题；答错停在本题显示正确答案，点「下一题 →」继续。答对的题隔 7–10 题再出现，答错隔 3 题回来；每题累计答对 N 次即归档（N 在设置里可调，1–10，默认 5）
 - **背诵分析**：通关进度环、掌握度分布、章节进度条、还没拿下的题、错得最多的题、全题库热力图，任意格子可点击直接跳到那道题
 - **签到**：连续 / 累计 / 本月签到、月度日历、每日目标进度
-- **设置**：切换题库、通关次数、打乱选项（每题选项位置随机，避免靠位置记答案）、每日目标、12 套主题（主色 + 页面底色一起换）、自定义主色、背景图 + 透明度、账号同步码、安装包入口
+- **设置**：切换题库、通关次数、打乱选项（每题选项位置随机，避免靠位置记答案）、每日目标、12 套主题（主色 + 页面底色一起换）、界面风格 8 套、自定义主色、背景图 + 透明度、账号同步码、安装包入口
+- **界面风格（v2.9 新增）**：设置 → 外观 → 界面风格，8 套：默认卡片 / 大圆润 / 直角硬派 / 线框极简 / 磨砂玻璃 / 纸感手帐 / 紧凑密集 / 大字易读。只改圆角、阴影、描边、材质和松紧，颜色仍然由「主题」决定，两样可以随便搭配，选完自动记住
 - **题库管理**：导入 docx / txt 生成新题库、改名、设为默认进入
-- **电脑版 exe（v3.2）**：Windows 原生桌面程序（C# WinForms 自绘，不是套网页），启动即全屏、左下角有退出按钮，含背吧 / 分析 / 签到 / 设置四栏；单文件 `beiba-win64-v3.2.exe`，免安装、无角标，数据存 `%LOCALAPPDATA%\BeiBa\desktop.json`\n- **电脑版设置页（v3.2 新增）**：账号卡可直接改名、换头像图片（不选图就显示名字首字）、恢复首字；外观区 12 套主题一键换肤，背景图支持自选图片 + 5% 一档的透明度调节；改完所有页面立刻同步重绘
+- **电脑版 exe（v3.2）**：Windows 原生桌面程序（C# WinForms 自绘，不是套网页），启动即全屏、左下角有退出按钮，含背吧 / 分析 / 签到 / 设置四栏；单文件 `beiba-win64-v3.2.exe`，免安装、无角标，数据存 `%LOCALAPPDATA%\BeiBa\desktop.json`
+- **电脑版设置页（v3.2 新增）**：账号卡可直接改名、换头像图片（不选图就显示名字首字）、恢复首字；外观区 12 套主题一键换肤，背景图支持自选图片 + 5% 一档的透明度调节；改完所有页面立刻同步重绘
 - **电脑端网页**：宽屏（≥1000px）自动切成左侧竖向导航、内容放宽，分析页和签到页双列排布，鼠标悬停有反馈
 - **导出**：分析页可一键导出「错题本」和「背诵统计」为 txt（题干、选项、正确答案、错次、章节正确率），手机和电脑都支持
 - **进度互通**：三端用同一套 `BA1:` 同步码。电脑版设置里能「导出进度 / 导入进度」存成 txt，和网页版 / 手机版的同步码互相粘贴就能搬数据
@@ -36,25 +38,25 @@
 
 ```
 index.html       # 全部功能，单文件（HTML + CSS + JS 内联）
-beiba-v2.8.apk   # 安卓安装包（WebView 壳，同签名覆盖安装不丢进度）
 beiba-win64-v3.2.exe  # 电脑版原生桌面程序 v3.2（主题换肤、自定义背景与头像、全屏、左下角退出、导出/导入进度、检查更新）
 README.md
 ```
 
+安卓安装包（v2.9）不在仓库里，走豆包下载页：https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z
+
 ## 安卓安装包
 
-`beiba-v2.8.apk`：包名 `com.lubaiye.gjg`，versionCode 19 / versionName 2.8，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
+`beiba-v2.9.apk`：包名 `com.lubaiye.gjg`，versionCode 20 / versionName 2.9，竖屏，WebView 加载内置页面，支持相册选图与 docx/txt 导入。覆盖安装同签名版本不会清掉本地进度。
 
 ## 数据存储
 
 全部数据留在本机 `localStorage`，键名以 `gjg_` 开头：
 
-`gjg_bank_v1` / `gjg_banks_v1` / `gjg_state_v1:<题库id>` / `gjg_theme_v1` / `gjg_bg_v1` / `gjg_target_v1` / `gjg_daily_v1` / `gjg_user_v1` / `gjg_hello_v1` / `gjg_tour_v1` / `gjg_entry_v1` / `gjg_checkin_v1`
+`gjg_bank_v1` / `gjg_banks_v1` / `gjg_state_v1:<题库id>` / `gjg_theme_v1` / `gjg_ui_v1` / `gjg_bg_v1` / `gjg_target_v1` / `gjg_daily_v1` / `gjg_user_v1` / `gjg_hello_v1` / `gjg_tour_v1` / `gjg_entry_v1` / `gjg_checkin_v1`
 
 换手机用设置里的「同步码」搬数据（`BA1:` 裸 base64，`BA1d:` deflate-raw）。
 
 ## 题库格式
 
 导入的 txt 每道题四行：题干、A、B、C、D，最后一行为答案字母并在后面接空行分隔。docx 走同一套文本解析。
-
 
