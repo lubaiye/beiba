@@ -153,6 +153,20 @@
   /* ===== 填空 / 简答题：卷面横线 + 记得 / 不记得 ===== */
   .openblank{ display:flex; flex-direction:column; gap:22px; margin:2px 0 20px; padding:0 2px }
   .openblank i{ display:block; height:0; border-bottom:1.5px dashed #ded8c9 }
+  .fb-ans .ansshort[hidden], .fb-ans .ansfull[hidden]{ display:none }
+  .fb-ans .ansmore{ display:inline-block; margin-top:7px; padding:0; border:0; background:none;
+    color:var(--accent); font:inherit; font-size:12.5px; text-decoration:underline; cursor:pointer }
+  .btn-ghost.primary{ border-color:var(--accent-line2); background:var(--accent-soft); color:var(--accent); font-weight:700 }
+  .chapmenu{ position:fixed; z-index:90; width:228px; max-height:62vh; overflow:auto; padding:6px;
+    border-radius:14px; background:#fff; border:1px solid var(--line);
+    box-shadow:0 18px 42px -18px rgba(20,40,35,.38) }
+  .chapmenu .chapitem{ display:flex; flex-direction:column; gap:2px; width:100%; text-align:left;
+    padding:8px 10px; border:0; border-radius:10px; background:none; font:inherit; cursor:pointer }
+  .chapmenu .chapitem:hover{ background:var(--accent-soft) }
+  .chapmenu .chapitem b{ font-size:13px; font-weight:600 }
+  .chapmenu .chapitem small{ font-size:11.5px; color:var(--muted) }
+  #chapter[data-clickable="1"]{ cursor:pointer }
+  #chapter[data-clickable="1"]::after{ content:"▾"; margin-left:5px; opacity:.6 }
   .opentip{ font-size:11.5px; letter-spacing:.3px; color:var(--muted); margin:0 0 6px }
   .openbar{ margin:18px -4px 0; padding:14px 4px 2px; border-top:1px dashed var(--line) }
   .openbar .openopts{ display:flex; gap:10px }
@@ -1165,8 +1179,11 @@
   <div class="pagewrap">
     <div class="pagehd"><h3>背诵分析</h3><span class="cnt" id="anBank"></span>
       <div class="anexp">
+        <button class="btn-ghost primary" id="anRedoWrong" type="button">错题重刷</button>
+        <button class="btn-ghost" id="anImpWrong" type="button">导入错题本</button>
         <button class="btn-ghost" id="anExpWrong" type="button">导出错题本</button>
         <button class="btn-ghost" id="anExpStat" type="button">导出统计</button>
+        <input type="file" id="impWrongFile" accept=".txt,text/plain" hidden>
       </div>
     </div>
 
@@ -1298,7 +1315,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.2 · 电脑版 v3.2</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.3 · 电脑版 v3.3</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -2263,10 +2280,14 @@ function renderOpenBody(onPick){
   elOpts.innerHTML = "";
   clearOpenBar();
   freezeOptHover();
+  if(!onPick) return;   // 已作答：横线和判断按钮都收起来，只留反馈条 + 参考答案
 
+  const curItem = (BANK && BANK[current]) || null;
+  const ansPlain = curItem && curItem.ans ? String(curItem.ans).replace(/[\s\u3000]/g, "") : "";
+  const blankCnt = Math.max(2, Math.min(6, Math.ceil(ansPlain.length / 16)));
   const blank = document.createElement("div");
   blank.className = "openblank";
-  for(let i = 0; i < 4; i++) blank.appendChild(document.createElement("i"));
+  for(let i = 0; i < blankCnt; i++) blank.appendChild(document.createElement("i"));
   elOpts.appendChild(blank);
 
   const tip = document.createElement("div");
@@ -2295,6 +2316,12 @@ function renderOpenBody(onPick){
 }
 
 function paintOpenPick(remember){
+  // 已作答：卷面横线与两个判断按钮一起收起来，只留反馈条 + 参考答案
+  if(elOpts){
+    const ob = elOpts.querySelector(".openblank"); if(ob) ob.remove();
+    elOpts.querySelectorAll(".opentip").forEach(n => n.remove());
+  }
+  clearOpenBar();
   document.querySelectorAll(".openbar .openopt").forEach(b => {
     b.disabled = true;
     b.classList.toggle("picked", (b.dataset.remember === "1") === !!remember);
@@ -2302,8 +2329,14 @@ function paintOpenPick(remember){
 }
 
 function openAnsHtml(item){
-  return `<span class="fb-ans"><span class="lb">参考答案</span>` +
-    escapeHtml(item.ans || "（这道题题库里没给答案）") + `</span>`;
+  const raw = item.ans || "（这道题题库里没给答案）";
+  const head = `<span class="fb-ans"><span class="lb">参考答案</span>`;
+  if(raw.length <= 120) return head + escapeHtml(raw) + `</span>`;
+  return head +
+    `<span class="ansshort">` + escapeHtml(raw.slice(0, 120)) + `…</span>` +
+    `<span class="ansfull" hidden>` + escapeHtml(raw) + `</span>` +
+    `<button class="ansmore" type="button">展开全文（共 ` + raw.length + ` 字）</button>` +
+    `</span>`;
 }
 
 /* 正常答题的填空/简答反馈：两个选择都给答案，只有「记得」算通过 */
@@ -4317,6 +4350,155 @@ function exportStats(){
   if(b2) b2.addEventListener("click", exportStats);
 })();
 
+/* ---------- 错题重刷（分析页入口） ---------- */
+function startWrongReview(){
+  if(!BANK || !BANK.length){ toast("题库还没加载好"); return; }
+  const idx = [];
+  for(let i = 0; i < N; i++) if((S.wrongN[i] || 0) > 0) idx.push(i);
+  if(!idx.length){ toast("还没有错题记录，先去做几道"); return; }
+  idx.sort(function(a, b){ return (S.wrongN[b] || 0) - (S.wrongN[a] || 0); });
+  startReview(idx);
+}
+
+/* ---------- 导入错题本：解析导出的 txt，反查题库，直接开重刷 ---------- */
+function normQText(s){
+  return String(s || "").replace(/[\s\u3000]/g, "").replace(/[（(]/g, "").replace(/[）)]/g, "");
+}
+function importWrongText(text){
+  if(!BANK || !BANK.length){ toast("题库还没加载好"); return; }
+  const lines = String(text).replace(/\r/g, "").split("\n");
+  const stems = [];
+  lines.forEach(function(ln){
+    if(!/^ {1,3}\S/.test(ln)) return;                      // 只认缩进 1-3 空格的正文行
+    const t = ln.trim();
+    if(!t || t.length < 5) return;
+    if(/^[A-D][\.、．:：]/.test(t)) return;                 // 选项行
+    if(/^参考答案/.test(t)) return;                          // 答案行
+    if(/^\d+[\.、]\s*\[/.test(t)) return;                 // 题号行
+    if(/^=+$/.test(t)) return;
+    stems.push(t);
+  });
+  const ci = [];
+  stems.forEach(function(s){
+    const ns = normQText(s);
+    if(ns.length < 4) return;
+    let hit = -1;
+    for(let i = 0; i < N; i++){ if(normQText(BANK[i].q) === ns){ hit = i; break; } }
+    if(hit < 0){
+      for(let i = 0; i < N; i++){
+        const nq = normQText(BANK[i].q);
+        if(nq.indexOf(ns) === 0 || ns.indexOf(nq) === 0){ hit = i; break; }
+      }
+    }
+    if(hit >= 0 && ci.indexOf(hit) < 0) ci.push(hit);
+  });
+  if(!ci.length){ toast("没对上题库里的题，确认是用同一套题库导出的错题本"); return; }
+  toast("匹配到 " + ci.length + " 道错题，开始重刷");
+  setTimeout(function(){ startReview(ci); }, 260);
+}
+(function(){
+  const rw = document.getElementById("anRedoWrong");
+  const iw = document.getElementById("anImpWrong");
+  const fi = document.getElementById("impWrongFile");
+  if(rw) rw.addEventListener("click", startWrongReview);
+  if(iw && fi){
+    iw.addEventListener("click", function(){ fi.click(); });
+    fi.addEventListener("change", function(){
+      const f = fi.files && fi.files[0];
+      if(!f) return;
+      const rd = new FileReader();
+      rd.onload = function(){ try{ importWrongText(String(rd.result || "")); }catch(e){ toast("读文件失败：" + e.message); } fi.value = ""; };
+      rd.readAsText(f, "utf-8");
+    });
+  }
+})();
+
+/* ---------- 答题页章节名：点一下换章节 ---------- */
+function jumpToChapter(c){
+  let first = -1, target = -1;
+  for(let i = 0; i < N; i++){
+    if((BANK[i].c || "未分章") !== c) continue;
+    if(first < 0) first = i;
+    if((S.mastery[i] || 0) < TARGET){ target = i; break; }
+  }
+  if(target < 0) target = first;
+  if(target < 0) return;
+  current = target;
+  history = [];
+  viewDone.style.display = "none";
+  viewQuiz.style.display = "flex";
+  renderQuestion(0);
+  toast("跳到「" + c + "」");
+}
+function openChapterMenu(cs){
+  const old = document.getElementById("chapMenu");
+  if(old){ old.remove(); return; }
+  const box = document.createElement("div");
+  box.id = "chapMenu";
+  box.className = "chapmenu";
+  const r = elChapter.getBoundingClientRect();
+  box.style.left = Math.max(12, Math.min(r.left, window.innerWidth - 240)) + "px";
+  box.style.top = (r.bottom + 8) + "px";
+  cs.forEach(function(c){
+    let tot = 0, done = 0;
+    for(let i = 0; i < N; i++){
+      if((BANK[i].c || "未分章") !== c) continue;
+      tot++;
+      if((S.mastery[i] || 0) >= TARGET) done++;
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chapitem";
+    b.innerHTML = "<b></b><small></small>";
+    b.querySelector("b").textContent = c;
+    b.querySelector("small").textContent = done + " / " + tot + " 已归档";
+    b.addEventListener("click", function(){ box.remove(); jumpToChapter(c); });
+    box.appendChild(b);
+  });
+  document.body.appendChild(box);
+  setTimeout(function(){
+    document.addEventListener("click", function closeOnce(e){
+      if(!document.getElementById("chapMenu")) return;
+      if(box.contains(e.target)) return;
+      box.remove();
+      document.removeEventListener("click", closeOnce);
+    });
+  }, 0);
+}
+(function(){
+  const ch = document.getElementById("chapter");
+  if(!ch) return;
+  ch.dataset.clickable = "1";
+  ch.title = "点一下换章节";
+  ch.addEventListener("click", function(){
+    if(typeof reviewMode !== "undefined" && reviewMode){ toast("复习中不能跳章"); return; }
+    const cs = [];
+    for(let i = 0; i < N; i++){ const c = BANK[i].c || "未分章"; if(cs.indexOf(c) < 0) cs.push(c); }
+    if(cs.length < 2){ toast("这个题库只有一个章节"); return; }
+    openChapterMenu(cs);
+  });
+})();
+
+/* ---------- 长答案展开 / 收起 ---------- */
+document.addEventListener("click", function(e){
+  const b = e.target && e.target.closest ? e.target.closest(".ansmore") : null;
+  if(!b) return;
+  const wrap = b.closest(".fb-ans");
+  if(!wrap) return;
+  const full = wrap.querySelector(".ansfull");
+  const short = wrap.querySelector(".ansshort");
+  if(!full) return;
+  if(full.hasAttribute("hidden")){
+    full.removeAttribute("hidden");
+    if(short) short.setAttribute("hidden", "");
+    b.textContent = "收起";
+  }else{
+    full.setAttribute("hidden", "");
+    if(short) short.removeAttribute("hidden");
+    b.textContent = "展开全文（共 " + (full.textContent || "").length + " 字）";
+  }
+});
+
 function renderStats(){
   if(!BANK || !S) return;
   const n = BANK.length;
@@ -4467,7 +4649,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.2";
+const APP_VER = "3.3";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
