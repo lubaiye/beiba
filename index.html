@@ -761,6 +761,23 @@
   .tgb:hover{ border-color:var(--accent-line2); color:var(--accent) }
   .tgb.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700 }
 
+  /* 开关行：打乱选项 */
+  .swrow{ display:flex; align-items:flex-start; gap:11px; cursor:pointer; padding:2px 0 }
+  .swrow input{ position:absolute; opacity:0; width:0; height:0 }
+  .swbox{
+    flex:none; width:44px; height:26px; border-radius:999px; margin-top:1px;
+    background:#e6e1d6; position:relative; transition:.18s;
+  }
+  .swbox::after{
+    content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 3px rgba(20,30,40,.25); transition:.18s;
+  }
+  .swrow input:checked + .swbox{ background:var(--accent) }
+  .swrow input:checked + .swbox::after{ transform:translateX(18px) }
+  .swtext{ display:flex; flex-direction:column; gap:5px; font-size:13.5px; color:#4a5460; line-height:1.5 }
+  .swtext b{ font-size:14px; color:var(--ink) }
+  .swtext small{ font-size:11.5px; color:var(--muted); line-height:1.6 }
+
   /* ===== 收藏 ===== */
   .favbtn{
     margin-left:auto; flex:none; width:34px; height:34px; border-radius:10px;
@@ -1192,7 +1209,22 @@
       </div>
     </details>
 
-    <details class="acc" id="accDaily">
+    <details class="acc" id="accShuffle">
+  <summary>
+    <span class="accico">🔀</span>
+    <span class="accmain"><b>打乱选项</b><small id="accShuffleSub">关闭 · 选项按题库原顺序</small></span>
+    <span class="accarrow">›</span>
+  </summary>
+  <div class="accbd">
+    <label class="swrow" for="swShuffle">
+      <input type="checkbox" id="swShuffle">
+      <span class="swbox"></span>
+      <span class="swtext"><b>出题时打乱选项顺序</b><small>开启后每道题的选项位置随机，避免靠位置记答案。含「以上都对」这类题的题库建议保持关闭。</small></span>
+    </label>
+  </div>
+</details>
+
+<details class="acc" id="accDaily">
       <summary>
         <span class="accico">📆</span>
         <span class="accmain"><b>每日目标</b><small id="accDailySub">每天背 10 道题</small></span>
@@ -1743,7 +1775,7 @@ function peekProgress(id, len){
 }
 
 function loadState(id){
-  const base = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:[] };
+  const base = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:[], shuffle:false };
   try{
     let raw = localStorage.getItem(SPREFIX + id);
     // 老版本只有一份存档，迁移给内置题库，避免升级后进度丢失
@@ -1768,7 +1800,8 @@ function loadState(id){
       answered: Number(v.answered) || 0,
       correct: Number(v.correct) || 0,
       startedAt: Number(v.startedAt) || Date.now(),
-      fav: Array.isArray(v.fav) ? [...new Set(v.fav.map(Number).filter(i => i >= 0 && i < N))] : []
+      fav: Array.isArray(v.fav) ? [...new Set(v.fav.map(Number).filter(i => i >= 0 && i < N))] : [],
+      shuffle: v.shuffle === true
     };
   }catch(e){ return base; }
 }
@@ -2027,6 +2060,28 @@ function renderDots(qi){
 
 let history = [];              // 看过的题目顺序，用于「上一题」
 let picks = {};                // 本轮每次作答的记录：题号 → 选中的选项（返回时原样回显）
+let orders = {};               // 打乱选项时的排列：题号 → 原始索引数组
+let reorderPending = false;    // 改了「打乱选项」后，回背吧页时补一次重绘
+
+/* 「打乱选项」开启时给每题固定一个排列，回看/重做沿用，保证同屏字母与选项对得上 */
+function getOrder(qi){
+  if(!S.shuffle) return null;
+  const q = BANK[qi];
+  if(!q || !q.o || q.o.length < 2) return null;
+  if(!orders[qi]){
+    let ord = shuffle(q.o.map((_, i) => i));
+    if(ord.every((v, i) => v === i)) ord = shuffle(ord.slice());   // 恰好排回原序就再打一次
+    orders[qi] = ord;
+  }
+  return orders[qi];
+}
+/* 原始索引 → 屏幕上显示的位置（用于反馈里的字母） */
+function showIdx(qi, real){
+  const ord = orders[qi];
+  if(!ord) return real;
+  const k = ord.indexOf(real);
+  return k < 0 ? real : k;
+}
 
 /* 把题目放回队列（先去掉可能存在的重复，再插到指定间隔处） */
 function requeue(idx, gap){
@@ -2053,18 +2108,18 @@ function renderQuestion(dir){
   elOpts.innerHTML = "";
   freezeOptHover();
 
-  item.o.forEach((text, idx) => {
+  const ord = getOrder(current);
+  (ord || item.o.map((_, i) => i)).forEach((realIdx, showAt) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "opt";
-    b.innerHTML = `<span class="ltr">${LETTERS[idx]}</span><span class="txt"></span>`;
-    b.querySelector(".txt").textContent = text;
-    b.addEventListener("click", () => answer(idx));
+    b.innerHTML = `<span class="ltr">${LETTERS[showAt]}</span><span class="txt"></span>`;
+    b.querySelector(".txt").textContent = item.o[realIdx];
+    b.addEventListener("click", () => answer(realIdx));
     elOpts.appendChild(b);
   });
 
-  if(answered){
-    locked = true;
+  if(answered){    locked = true;
     paintOptions(pick);
     renderFeedback(pick, true);
     viewQuiz.classList.add("locked");
@@ -2093,13 +2148,14 @@ function renderReview(dir){
 
   elOpts.innerHTML = "";
   freezeOptHover();
-  item.o.forEach((text, idx) => {
+  const rord = getOrder(current);
+  (rord || item.o.map((_, i) => i)).forEach((realIdx, showAt) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "opt";
-    b.innerHTML = `<span class="ltr">${LETTERS[idx]}</span><span class="txt"></span>`;
-    b.querySelector(".txt").textContent = text;
-    b.addEventListener("click", () => reviewAnswer(idx));
+    b.innerHTML = `<span class="ltr">${LETTERS[showAt]}</span><span class="txt"></span>`;
+    b.querySelector(".txt").textContent = item.o[realIdx];
+    b.addEventListener("click", () => reviewAnswer(realIdx));
     elOpts.appendChild(b);
   });
 
@@ -2149,13 +2205,13 @@ function renderReviewFeedback(pick, isRestore){
   const ok = pick === item.a;
   if(ok){
     elFb.innerHTML = `<span class="fb-title ok">✓ 答对了</span>` +
-      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[pick]}．${escapeHtml(item.o[pick])}</span>` : ``) +
+      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[showIdx(current, pick)]}．${escapeHtml(item.o[pick])}</span>` : ``) +
       (isRestore ? `<button class="continue" type="button" id="btnContinue">下一题 →</button>` : ``);
   }else{
     elFb.innerHTML = `<span class="fb-title no">✕ 答错了</span>` +
       `<span class="fb-body">` +
-        (isRestore ? `当时选的是 <b>${LETTERS[pick]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
-        `正确答案：<b>${LETTERS[item.a]}．${escapeHtml(item.o[item.a])}</b>` +
+        (isRestore ? `当时选的是 <b>${LETTERS[showIdx(current, pick)]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
+        `正确答案：<b>${LETTERS[showIdx(current, item.a)]}．${escapeHtml(item.o[item.a])}</b>` +
       `</span>` +
       `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
   }
@@ -2172,11 +2228,13 @@ function updateReviewLabel(){
 /* 统一的选项着色，保证同一状态在何时看都是同一套颜色 */
 function paintOptions(pick){
   const item = BANK[current];
+  const ord = orders[current] || null;
   elOpts.querySelectorAll(".opt").forEach((b, i) => {
+    const real = ord ? ord[i] : i;
     b.disabled = true;
     b.classList.remove("correct", "wrong", "dim");
-    if(i === item.a) b.classList.add("correct");
-    else if(i === pick) b.classList.add("wrong");
+    if(real === item.a) b.classList.add("correct");
+    else if(real === pick) b.classList.add("wrong");
     else b.classList.add("dim");
   });
 }
@@ -2188,14 +2246,14 @@ function renderFeedback(pick, isRestore){
 
   if(ok){
     elFb.innerHTML = `<span class="fb-title ok">✓ 答对了</span>` +
-      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[pick]}．${escapeHtml(item.o[pick])}</span>` : ``) +
+      (isRestore ? `<span class="fb-body">当时选的是 ${LETTERS[showIdx(current, pick)]}．${escapeHtml(item.o[pick])}</span>` : ``) +
       (S.mastery[current] >= TARGET ? `<span class="fb-body">这题已完成 ${TARGET} 次，归档不再出现</span>` : ``) +
       (isRestore ? `<button class="continue" type="button" id="btnContinue">下一题 →</button>` : ``);
   }else{
     elFb.innerHTML = `<span class="fb-title no">✕ 答错了</span>` +
       `<span class="fb-body">` +
-        (isRestore ? `当时选的是 <b>${LETTERS[pick]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
-        `正确答案：<b>${LETTERS[item.a]}．${escapeHtml(item.o[item.a])}</b>` +
+        (isRestore ? `当时选的是 <b>${LETTERS[showIdx(current, pick)]}．${escapeHtml(item.o[pick])}</b>　` : ``) +
+        `正确答案：<b>${LETTERS[showIdx(current, item.a)]}．${escapeHtml(item.o[item.a])}</b>` +
         (isRestore ? `` : `　本题稍后再出现`) +
       `</span>` +
       `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
@@ -2223,6 +2281,7 @@ function goNext(){
   if(queue.length === 0){ showDone(); return; }
   current = queue.shift();
   delete picks[current];        // 从队列里抽出来 = 新的一次作答机会
+  delete orders[current];       // 顺带换一个新选项顺序（打乱开启时）
   renderQuestion(1);
 }
 
@@ -2306,7 +2365,8 @@ function showDone(){
 
 function resetAll(){
   leaveReview();
-  S = { mastery:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:S.fav.slice() };
+  S = { mastery:new Array(N).fill(0), wrongN:new Array(N).fill(0), answered:0, correct:0, startedAt:Date.now(), fav:S.fav.slice(), shuffle:S.shuffle === true };
+  orders = {};
   saveState();
   queue = [];
   history = [];
@@ -2932,6 +2992,30 @@ function renderTarget(){
   if(sub) sub.textContent = `每题答对 ${TARGET} 次算通关`;
 }
 
+/* ---------- 打乱选项 ---------- */
+function renderShuffle(){
+  const sw = document.getElementById("swShuffle");
+  const sub = document.getElementById("accShuffleSub");
+  if(sw){
+    sw.checked = S.shuffle === true;
+    if(!sw.dataset.bound){
+      sw.dataset.bound = "1";
+      sw.addEventListener("change", () => setShuffle(sw.checked));
+    }
+  }
+  if(sub) sub.textContent = S.shuffle ? "开启 · 每题选项位置随机" : "关闭 · 选项按题库原顺序";
+}
+
+function setShuffle(on){
+  S.shuffle = on === true;
+  saveState();
+  orders = {};                  // 换模式后重排，屏幕上的选项立刻跟着变
+  renderShuffle();
+  if(curTab === "quiz" && current >= 0) renderQuestion(0);
+  else reorderPending = true;   // 人还在设置页：回到背吧时再重绘一次
+  toast(S.shuffle ? "已开启：出题时打乱选项" : "已关闭：按题库原顺序出题");
+}
+
 function setTarget(n){
   n = Math.max(1, Math.min(10, Math.round(n)));
   if(n === TARGET){ renderTarget(); return; }
@@ -2949,7 +3033,7 @@ function setTarget(n){
   if(reviewMode){ renderQuestion(0); return; }   // 复习中只更新标签
 
   const pass = passedCount();
-  queue = []; history = []; picks = {};
+  queue = []; history = []; picks = {}; orders = {};
 
   /* 人在设置 / 分析 / 签到时，只按新标准重算队列，绝不把答题卡片抢到前面盖住当前页 */
   if(curTab !== "quiz"){
@@ -3149,6 +3233,7 @@ function closeSet(){ showTab("quiz"); }
 function renderSet(){
   renderSwatches();
   renderTarget();
+  renderShuffle();
   const curLabel = (BANK_META && BANK_META.id !== "builtin") ? BANK_META.label : "内置题库";
   document.getElementById("setCnt").textContent = `${N} 题 · 已通过 ${passedCount()}`;
   document.getElementById("setNow").innerHTML =
@@ -3475,6 +3560,8 @@ function showTab(t){
 
   if(t === "quiz"){
     restoreQuizView();
+    if(reorderPending && current >= 0 && !reviewMode){ reorderPending = false; renderQuestion(0); }
+    reorderPending = false;
   }else{
     viewQuiz.style.display = "none";
     viewDone.style.display = "none";
@@ -3487,6 +3574,9 @@ function showTab(t){
   if(f) f.style.display = t === "quiz" ? "" : "none";
   const hd = document.querySelector("header");
   if(hd) hd.style.display = t === "quiz" ? "" : "none";
+  /* 不答題时把 main 收起来：它带 100px 底部留白，留着会在设置/签到/分析页顶上撑出一大块空白 */
+  const mn = document.querySelector("main");
+  if(mn) mn.style.display = t === "quiz" ? "" : "none";
 
   if(t === "check") renderCheck();
   if(t === "set"){ renderSet(); renderDaily(); }
