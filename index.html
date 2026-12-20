@@ -150,6 +150,37 @@
   .opt.dim{background:#fcfbf8; border-color:#eeebe3; color:#949ba6; opacity:1}
   .opt.dim .ltr{background:#f4f1ea; color:#ada69a}
 
+  /* ===== 填空 / 简答题：卷面横线 + 记得 / 不记得 ===== */
+  .openblank{ display:flex; flex-direction:column; gap:22px; margin:2px 0 20px; padding:0 2px }
+  .openblank i{ display:block; height:0; border-bottom:1.5px dashed #ded8c9 }
+  .opentip{ font-size:11.5px; letter-spacing:.3px; color:var(--muted); margin:0 0 16px }
+  .openopts{ display:flex; gap:10px }
+  .openopt{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 12px;
+    font:inherit; font-size:15.5px; font-weight:600; color:var(--ink); cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, box-shadow .18s ease, transform .15s ease;
+    box-shadow:0 1px 2px rgba(27,36,48,.025);
+  }
+  .openopt .oi{ font-size:15px; line-height:1 }
+  .openopt.remember{ color:var(--accent) }
+  .openopt.forget{ color:#8a8377 }
+  @media (hover:hover) and (pointer:fine){
+    .openopt:hover:not(:disabled){ border-color:var(--accent-line2); transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28) }
+    .openopt.forget:hover:not(:disabled){ border-color:var(--line); box-shadow:0 6px 16px -8px rgba(27,36,48,.18) }
+  }
+  .openopt:active:not(:disabled){ transform:translateY(0) }
+  .openopt:disabled{ cursor:default; opacity:.5; transform:none; box-shadow:none }
+  .openopt.picked{ opacity:1 }
+  .openopt.picked.remember{ border-color:var(--accent-line2); background:var(--good-soft) }
+  .openopt.picked.forget{ border-color:#f0b8b1; background:var(--bad-soft); color:var(--bad) }
+  .fb-ans{
+    flex-basis:100%; margin-top:2px; padding:12px 14px; border-radius:12px;
+    background:#faf8f2; border:1px solid var(--line); color:#33404f; line-height:1.78;
+    white-space:pre-wrap;
+  }
+  .fb-ans .lb{ display:block; font-size:11.5px; letter-spacing:.4px; color:var(--muted); margin-bottom:4px }
+
   .feedback{
     margin-top:20px; min-height:26px; display:flex; align-items:center; gap:10px;
     font-size:14px; flex-wrap:wrap;
@@ -1026,6 +1057,7 @@
     翻题：<b>向左滑动</b>（或按 <kbd>→</kbd>）下一题，<b>向右滑动</b>（或按 <kbd>←</kbd>）上一题；翻过去没作答的题不会丢，稍后还会出现。
     收藏：点题卡右上角的 ☆ 或按 <kbd>F</kbd> 收进收藏本，右上角「收藏本」随时翻看、跳转重做。
     答对 → 自动进入下一题；答错 → 停在本题显示正确答案，点「下一题 →」（或按 <kbd>Enter</kbd> / <kbd>→</kbd>）继续，该题稍后再出现（掌握度 −1）。进度自动保存在本机浏览器。
+    填空／简答题：先在题目下方横线上默一遍，再点「记得」（或 <kbd>1</kbd>／<kbd>Y</kbd>）或「不记得」（或 <kbd>2</kbd>／<kbd>N</kbd>），两种都会给出参考答案，只有「记得」算通过。
   </div>
   <div class="foot-mob">
     点选项作答 · 答对自动下一题，答错停在本题看正确答案后点「下一题 →」· 左滑下一题、右滑上一题 · 点右上角 ☆ 收藏。每题答对 5 次归档（次数可在设置里改）。进度自动保存在本机。
@@ -1264,7 +1296,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.0 · 电脑版 v3.2</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.1 · 电脑版 v3.2</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1471,21 +1503,23 @@
         <input type="file" id="impFile" accept=".docx,.txt,.md,text/plain" hidden>
         <div class="drop-ico">＋</div>
         <div class="drop-t">点击选择文档，或把文件拖到这里</div>
-        <div class="drop-s">题目需带 A–D 选项，并在题干括号里标出正确答案，例如「…的主要原因是（ B ）。」</div>
+        <div class="drop-s">选择题：题干括号里标出答案，如「…的原因是（ B ）。」；填空题 / 简答题：题干下一行写「答案：…」</div>
       </div>
       <details class="aibox" id="impAiBox">
         <summary>格式对不上？点这里复制「AI 整理提示词」，让 AI 先转成标准题库</summary>
-        <pre class="promptbox" id="impPrompt">你是题库整理助手。请把我接下来提供的文档，整理成用于「选择题记忆闯关」的纯文本题库，严格按以下规则输出：
+        <pre class="promptbox" id="impPrompt">你是题库整理助手。请把我接下来提供的文档，整理成用于「记忆闯关」的纯文本题库，严格按以下规则输出：
 
-1. 只保留单选题；判断题、填空题、名词解释、简答题、计算题、问答论述全部删除。
-2. 每道题的题干占一行，题干中保留一个空括号，括号内写上正确答案的字母，格式：（ B ）。
-3. 选项紧跟题干另起一行，格式：A、选项内容　B、选项内容　C、选项内容　D、选项内容。四个选项必须完整，不允许出现空选项。
-4. 章节标题单独占一行并保留原样，例如：第3章 钢结构的连接。
-5. 题号连续编号，格式：1、2、3、……，每章可以重新从 1 开始。
-6. 严格保留原文的题干与选项用词，不要改写、不要精简、不要合并或拆分选项，不要调整选项顺序。
-7. 依赖图片、公式截图、表格才能作答的题目，直接删除。
-8. 原文没有给出答案的题目，直接删除，绝对不要猜测或编造答案。
-9. 只输出整理后的题库正文，不要任何解释、前言、结语，也不要加 Markdown 代码块标记。
+1. 保留三类题：单选题、填空题、简答题。判断题、名词解释、计算题、问答论述删除。
+2. 单选题格式：题干占一行，题干中保留一个空括号，括号内写上正确答案的字母，格式：（ B ）。
+3. 单选题的选项紧跟题干另起一行，格式：A、选项内容　B、选项内容　C、选项内容　D、选项内容。四个选项必须完整，不允许出现空选项。
+4. 填空题格式：题干占一行，被挖掉的地方用空括号（ ）留空，答案写在题干下一行，格式：答案：屈服强度。
+5. 简答题格式：问题占一行，答案另起一行，格式：答案：焊缝连接、铆钉连接、螺栓连接。答案要短，控制在 120 字以内，只写要点，不要写「答：」也不要展开论述。
+6. 章节标题单独占一行并保留原样，例如：第3章 钢结构的连接。
+7. 题号连续编号，格式：1、2、3、……，每章可以重新从 1 开始。
+8. 严格保留原文的题干用词，不要改写、不要精简、不要合并或拆分选项，不要调整选项顺序。
+9. 依赖图片、公式截图、表格才能作答的题目，直接删除。
+10. 原文没有给出答案的题目，直接删除，绝对不要猜测或编造答案。
+11. 只输出整理后的题库正文，不要任何解释、前言、结语，也不要加 Markdown 代码块标记。
 
 输出示例：
 第2章 钢结构材料
@@ -1493,6 +1527,10 @@
 A、比例极限　B、弹性极限　C、屈服点　D、极限强度
 2、同类钢种的钢板，厚度越大，（ A ）。
 A、强度越低　B、塑性越好　C、韧性越好　D、内部构造缺陷越少
+3、建筑钢材的塑性指标通常用（ ）表示。
+答案：伸长率
+4、简述钢结构的主要连接方法。
+答案：焊缝连接、铆钉连接、螺栓连接
 
 下面是我的文档内容：
 （把原始文档粘贴到这里）</pre>
@@ -1915,7 +1953,7 @@ function renderFavList(){
     wrap.querySelector(".chip").textContent = item.c;
     wrap.querySelector(".m").textContent = "掌握 " + Math.min(S.mastery[idx], TARGET) + "/" + TARGET + " 次";
     wrap.querySelector(".favq").textContent = item.q;
-    wrap.querySelector(".fava").textContent = "正确答案：" + LETTERS[item.a] + "．" + item.o[item.a];
+    wrap.querySelector(".fava").textContent = "正确答案：" + answerText(item);
 
     wrap.addEventListener("click", e => {
       const act = e.target && e.target.dataset ? e.target.dataset.act : null;
@@ -2041,7 +2079,7 @@ function showRvSummary(rv){
     listEl.innerHTML =
       `<div class="rt">本轮答错的 ${rv.wrong.length} 道题，要不要一起收进收藏本，方便以后专门刷？</div>` +
       rv.wrong.map(i => `<div class="ri"><span class="ch">${escapeHtml(BANK[i].c)}</span>${escapeHtml(BANK[i].q)}` +
-        `<br><span class="an">答案 ${LETTERS[BANK[i].a]}．${escapeHtml(BANK[i].o[BANK[i].a])}</span></div>`).join("");
+        `<br><span class="an">答案 ${escapeHtml(answerText(BANK[i]))}</span></div>`).join("");
     actsEl.innerHTML =
       `<button class="btn-primary" type="button" id="rvFavAll"${fresh.length ? "" : " disabled"}>` +
         `${fresh.length ? `把 ${fresh.length} 道错题加入收藏` : "错题都已在收藏本里"}</button>` +
@@ -2089,6 +2127,16 @@ let picks = {};                // 本轮每次作答的记录：题号 → 选�
 let orders = {};               // 打乱选项时的排列：题号 → 原始索引数组
 let reorderPending = false;    // 改了「打乱选项」后，回背吧页时补一次重绘
 
+/* ================= 填空 / 简答题 =================
+   题库里 t:"open" 的题没有选项，答案存在 ans（字符串）。
+   答题只给「记得 / 不记得」：记得 = 答对并累计掌握度，不记得 = 答错、稍后再出现。
+   两种选择都当场把参考答案摊开。 */
+function isOpen(q){ return !!q && q.t === "open"; }
+function answerText(q){
+  if(!q) return "";
+  return isOpen(q) ? String(q.ans == null ? "" : q.ans) : (LETTERS[q.a] + "．" + q.o[q.a]);
+}
+
 /* 「打乱选项」开启时给每题固定一个排列，回看/重做沿用，保证同屏字母与选项对得上 */
 function getOrder(qi){
   if(!S.shuffle) return null;
@@ -2134,6 +2182,22 @@ function renderQuestion(dir){
   elOpts.innerHTML = "";
   freezeOptHover();
 
+  if(isOpen(item)){
+    renderOpenBody(answered ? null : answerOpen);
+    if(answered){
+      locked = true;
+      paintOpenPick(pick === "y");
+      renderOpenFeedback(pick === "y", true);
+      viewQuiz.classList.add("locked");
+    }else{
+      locked = false;
+    }
+    updateNav();
+    updateFavBtn();
+    playAnim(dir);
+    return;
+  }
+
   const ord = getOrder(current);
   (ord || item.o.map((_, i) => i)).forEach((realIdx, showAt) => {
     const b = document.createElement("button");
@@ -2174,6 +2238,22 @@ function renderReview(dir){
 
   elOpts.innerHTML = "";
   freezeOptHover();
+
+  if(isOpen(item)){
+    renderOpenBody(answered ? null : reviewAnswerOpen);
+    if(answered){
+      locked = true;
+      paintOpenPick(pick === "y");
+      renderOpenFeedbackReview(pick === "y", true);
+    }else{
+      locked = false;
+    }
+    updateNav();
+    updateFavBtn();
+    playAnim(dir);
+    return;
+  }
+
   const rord = getOrder(current);
   (rord || item.o.map((_, i) => i)).forEach((realIdx, showAt) => {
     const b = document.createElement("button");
@@ -2198,6 +2278,142 @@ function renderReview(dir){
   playAnim(dir);
 }
 
+/* ---------- 填空 / 简答题：卷面横线 + 记得 / 不记得 ---------- */
+function renderOpenBody(onPick){
+  elOpts.innerHTML = "";
+  freezeOptHover();
+
+  const blank = document.createElement("div");
+  blank.className = "openblank";
+  for(let i = 0; i < 4; i++) blank.appendChild(document.createElement("i"));
+  elOpts.appendChild(blank);
+
+  const tip = document.createElement("div");
+  tip.className = "opentip";
+  tip.textContent = "这题是填空／简答：先在横线上默一遍，再点下面判断自己记没记住";
+  elOpts.appendChild(tip);
+
+  const row = document.createElement("div");
+  row.className = "openopts";
+  [["remember", "✓", "记得", true], ["forget", "✕", "不记得", false]].forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "openopt " + p[0];
+    b.dataset.remember = p[3] ? "1" : "0";
+    b.innerHTML = `<span class="oi">${p[1]}</span><span class="ot"></span>`;
+    b.querySelector(".ot").textContent = p[2];
+    if(onPick) b.addEventListener("click", () => onPick(p[3]));
+    else b.disabled = true;
+    row.appendChild(b);
+  });
+  elOpts.appendChild(row);
+}
+
+function paintOpenPick(remember){
+  elOpts.querySelectorAll(".openopt").forEach(b => {
+    b.disabled = true;
+    b.classList.toggle("picked", (b.dataset.remember === "1") === !!remember);
+  });
+}
+
+function openAnsHtml(item){
+  return `<span class="fb-ans"><span class="lb">参考答案</span>` +
+    escapeHtml(item.ans || "（这道题题库里没给答案）") + `</span>`;
+}
+
+/* 正常答题的填空/简答反馈：两个选择都给答案，只有「记得」算通过 */
+function renderOpenFeedback(remember, isRestore){
+  const item = BANK[current];
+  if(remember){
+    elFb.innerHTML = `<span class="fb-title ok">✓ 记得，计一次通过</span>` +
+      `<span class="fb-body">掌握度 +1` +
+        (S.mastery[current] >= TARGET ? `，这题已完成 ${TARGET} 次，归档不再出现` : ``) + `</span>` +
+      openAnsHtml(item) +
+      `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  }else{
+    elFb.innerHTML = `<span class="fb-title no">✕ 没记住</span>` +
+      `<span class="fb-body">掌握度 −1` + (isRestore ? `` : `，本题稍后再出现`) + `</span>` +
+      openAnsHtml(item) +
+      `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  }
+  const nb = document.getElementById("btnContinue");
+  if(nb) nb.addEventListener("click", goNext);
+}
+
+/* 复习里的填空/简答反馈：只算这一轮，不看掌握度 */
+function renderOpenFeedbackReview(remember, isRestore){
+  const item = BANK[current];
+  elFb.innerHTML =
+    `<span class="fb-title ${remember ? "ok" : "no"}">${remember ? "✓ 记得" : "✕ 没记住"}</span>` +
+    `<span class="fb-body">本轮第 ${RV.answered} 题</span>` +
+    openAnsHtml(item) +
+    `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  const nb = document.getElementById("btnContinue");
+  if(nb) nb.addEventListener("click", goNext);
+}
+
+/* 填空/简答作答：记得 = 答对 + 掌握度 +1；不记得 = 答错 + 掌握度 −1，稍后再出现 */
+function answerOpen(remember){
+  if(reviewMode) return;
+  if(locked || current < 0) return;
+  const item = BANK[current];
+  if(!isOpen(item)) return;
+  locked = true;
+  clearTimeout(timer);
+
+  picks[current] = remember ? "y" : "n";
+  paintOpenPick(remember);
+
+  S.answered++;
+  if(remember){
+    S.correct++;
+    S.mastery[current] = Math.min(10, S.mastery[current] + 1);
+  }else{
+    S.mastery[current] = Math.max(0, S.mastery[current] - 1);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+  }
+  renderDots(current);
+  renderOpenFeedback(remember, false);
+  viewQuiz.classList.add("locked");
+
+  saveState();
+  renderHeader();
+  bumpDaily(1);
+
+  if(S.mastery[current] < TARGET){
+    requeue(current, remember ? 7 + Math.floor(Math.random() * 4) : 3);
+  }
+  // 填空/简答两种选择都要让人看清参考答案，所以都停下来等「下一题 →」
+  timer = null;
+}
+
+function reviewAnswerOpen(remember){
+  if(!reviewMode) return;
+  if(locked || current < 0) return;
+  const item = BANK[current];
+  if(!isOpen(item)) return;
+  locked = true;
+  clearTimeout(timer);
+
+  rpicks[current] = remember ? "y" : "n";
+  paintOpenPick(remember);
+
+  RV.answered++;
+  if(remember) RV.correct++;
+  else{
+    if(RV.wrong.indexOf(current) < 0) RV.wrong.push(current);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+    saveState();
+  }
+
+  renderOpenFeedbackReview(remember, false);
+  viewQuiz.classList.add("locked");
+  updateReviewLabel();
+  timer = null;   // 复习里也一样：先看完参考答案再自己点下一题
+}
+
 /* 复习里作答：不影响掌握度与已通过数量，只统计这一轮 */
 function reviewAnswer(idx){
   if(!reviewMode) return;
@@ -2206,6 +2422,7 @@ function reviewAnswer(idx){
   clearTimeout(timer);
 
   const item = BANK[current];
+  if(isOpen(item)) return;
   const ok = idx === item.a;
   rpicks[current] = idx;
   paintOptions(idx);
@@ -2525,6 +2742,11 @@ document.addEventListener("keydown", e => {
   const k = (e.key || "").toUpperCase();
   if(k === "F"){ e.preventDefault(); toggleFav(current); return; }
   const map = {"1":0,"2":1,"3":2,"4":3,"A":0,"B":1,"C":2,"D":3};
+  if(!locked && !favModal.classList.contains("open") && isOpen(BANK[current])){
+    if(k === "1" || k === "A" || k === "Y"){ e.preventDefault(); reviewMode ? reviewAnswerOpen(true) : answerOpen(true); return; }
+    if(k === "2" || k === "B" || k === "N"){ e.preventDefault(); reviewMode ? reviewAnswerOpen(false) : answerOpen(false); return; }
+    return;
+  }
   if(k in map && !locked && !favModal.classList.contains("open")){
     if(viewQuiz.classList.contains("reviewmode")) reviewAnswer(map[k]); else answer(map[k]);
   }
@@ -2659,6 +2881,15 @@ function pickAnswer(stem){
   return null;
 }
 
+/* 抽出块尾的「答案：…」行（多行答案一并收下），剩下的是题干 */
+function extractAnsLine(text){
+  const m = text.match(/(^|\n)[ \t]*答\s*案?\s*[:：][ \t]*([\s\S]*)$/);
+  if(!m) return null;
+  const ans = m[2].replace(/\s+/g, " ").trim();
+  if(!ans) return null;
+  return { stem: text.slice(0, m.index).trim(), ans };
+}
+
 /* 解析整篇文档 */
 function parseQuestions(raw){
   const text = String(raw)
@@ -2690,39 +2921,70 @@ function parseQuestions(raw){
 
   const questions = [];
   const seen = new Set();
-  let noAnswer = 0, badOpt = 0, dup = 0, needFig = 0;
+  let noAnswer = 0, badOpt = 0, dup = 0, needFig = 0, openCnt = 0;
+  const FIG = /(下图|上图|图示|如图所示|如下图所示|如下图|见图)/;
 
   for(const b of blocks){
-    const sp = splitStemOptions(b.text);
-    if(!sp){ badOpt++; continue; }
-    const letters = Object.keys(sp.opts).filter(l => "ABCD".includes(l)).sort().slice(0, 4);
-    if(letters.length < 2){ badOpt++; continue; }
-    if(letters.some(l => !sp.opts[l] || sp.opts[l].length < 2)){ badOpt++; continue; }
+    const ext = extractAnsLine(b.text);      // 块尾「答案：…」
+    const body = ext ? ext.stem : b.text;
 
-    const ans = pickAnswer(sp.stem);
-    if(!ans){ noAnswer++; continue; }
-    const ansLetter = ans.letter;
-    if(!letters.includes(ansLetter)){ noAnswer++; continue; }
+    /* ---------- 1) 选择题：有 A–D 选项 + 能在括号里认出答案 ---------- */
+    const sp = splitStemOptions(body);
+    const letters = sp ? Object.keys(sp.opts).filter(l => "ABCD".includes(l)).sort().slice(0, 4) : [];
+    const optOk = !!sp && letters.length >= 2 && !letters.some(l => !sp.opts[l] || sp.opts[l].length < 2);
 
-    let stem = sp.stem;
-    if(ans.index >= 0){
-      stem = stem.slice(0, ans.index) + "（ ）" + stem.slice(ans.index + ans.raw.length);
-    }else{
-      stem = stem.replace(ans.raw, "");
+    if(optOk){
+      let ansLetter = "";
+      const pickA = pickAnswer(sp.stem);
+      if(pickA && letters.includes(pickA.letter)) ansLetter = pickA.letter;
+      if(!ansLetter && ext && /^[A-Da-d]$/.test(ext.ans) && letters.includes(ext.ans.toUpperCase())) ansLetter = ext.ans.toUpperCase();
+      if(!ansLetter){
+        const pm = sp.stem.match(/[（(]\s*([^（()）]{1,40}?)\s*[）)]/);
+        if(pm){
+          const k = letters.find(l => sp.opts[l].replace(/\s+/g, "") === pm[1].replace(/\s+/g, ""));
+          if(k) ansLetter = k;
+        }
+      }
+      if(!ansLetter){ noAnswer++; continue; }
+
+      let stem = sp.stem;
+      const pickB = pickAnswer(stem);
+      const pm2 = stem.match(/[（(]\s*[^（()）]{0,40}?\s*[）)]/);
+      if(pickB && pickB.index >= 0){
+        stem = stem.slice(0, pickB.index) + "（ ）" + stem.slice(pickB.index + pickB.raw.length);
+      }else if(pm2){
+        stem = stem.slice(0, pm2.index) + "（ ）" + stem.slice(pm2.index + pm2[0].length);
+      }
+      stem = stem.replace(/\s+/g, " ").trim();
+      if(stem.length < 4){ badOpt++; continue; }
+      if(FIG.test(stem)){ needFig++; continue; }
+
+      const o = letters.map(l => sp.opts[l]);
+      const key = stem + "|" + o.join("|");
+      if(seen.has(key)){ dup++; continue; }
+      seen.add(key);
+      questions.push({ c: b.chapter || "未分类", q: stem, o, a: letters.indexOf(ansLetter) });
+      continue;
     }
-    stem = stem.replace(/\s+/g, " ").trim();
-    if(stem.length < 4){ badOpt++; continue; }
-    if(/(下图|上图|图示|如图所示|如下图所示|如下图|见图)/.test(stem)){ needFig++; continue; }
 
-    const o = letters.map(l => sp.opts[l]);
-    const key = stem + "|" + o.join("|");
+    /* ---------- 2) 填空 / 简答：答案来自「答案：」行，或题干括号里的文字 ---------- */
+    let stem = body.replace(/\s+/g, " ").trim();
+    let ans = ext ? ext.ans.trim() : "";
+    const pm = stem.match(/[（(]\s*([^（()）]{1,80}?)\s*[）)]/);
+    if(!ans && pm && !/^[A-Da-d]$/.test(pm[1].trim())) ans = pm[1].trim();
+    if(!ans){ noAnswer++; continue; }
+    if(pm) stem = stem.replace(pm[0], "（　）");
+    if(stem.length < 4){ badOpt++; continue; }
+    if(FIG.test(stem)){ needFig++; continue; }
+
+    const key = stem + "|" + ans;
     if(seen.has(key)){ dup++; continue; }
     seen.add(key);
-
-    questions.push({ c: b.chapter || "未分类", q: stem, o, a: letters.indexOf(ansLetter) });
+    questions.push({ c: b.chapter || "未分类", q: stem, t: "open", ans });
+    openCnt++;
   }
 
-  return { questions, noAnswer, badOpt, dup, needFig, chapters: new Set(questions.map(q => q.c)).size };
+  return { questions, noAnswer, badOpt, dup, needFig, openCnt, chapters: new Set(questions.map(q => q.c)).size };
 }
 
 function impStatus(html){ impStatEl.innerHTML = html; }
@@ -2734,9 +2996,10 @@ function renderPreview(list){
     d.className = "impitem";
     const q = document.createElement("div"); q.className = "iq"; q.textContent = item.q;
     const a = document.createElement("div"); a.className = "ia";
-    a.textContent = "正确答案：" + LETTERS[item.a] + "．" + item.o[item.a];
+    a.textContent = "正确答案：" + answerText(item);
     const o = document.createElement("div"); o.className = "io";
-    o.textContent = item.o.map((t, i) => LETTERS[i] + "．" + t).join("　");
+    o.textContent = isOpen(item) ? "（填空题／简答题：作答时点「记得 / 不记得」）"
+      : item.o.map((t, i) => LETTERS[i] + "．" + t).join("　");
     d.appendChild(q); d.appendChild(a); d.appendChild(o);
     impListEl.appendChild(d);
   });
@@ -2753,13 +3016,14 @@ async function handleImpFile(file){
     const res = parseQuestions(raw);
     const n = res.questions.length;
     if(n === 0){
-      impStatus(`<span class="bad">没识别出可用题目。</span>检查一下：每道题要有 A–D 选项，并在题干括号里写出正确答案，例如「…（ B ）」。`);
+      impStatus(`<span class="bad">没识别出可用题目。</span>检查一下格式：选择题要在题干括号里写答案「…（ B ）」并带 A–D 选项；填空题／简答题在题干下一行写「答案：…」。`);
       return;
     }
     pendingBank = res.questions;
     pendingLabel = file.name.replace(/\.(docx|txt|md)$/i, "").slice(0, 20);
     impStatus(
-      `识别到 <b>${n}</b> 道题，分属 ${res.chapters} 个章节。` +
+      `识别到 <b>${n}</b> 道题，分属 ${res.chapters} 个章节` +
+      (res.openCnt ? `（其中填空／简答 ${res.openCnt} 道）` : ``) + `。` +
       `已跳过：无答案 ${res.noAnswer} 道、选项不完整 ${res.badOpt} 道` +
       (res.needFig ? `、需配图 ${res.needFig} 道` : ``) +
       (res.dup ? `、重复 ${res.dup} 道` : ``) + `。`
@@ -3997,10 +4261,14 @@ function exportWrongBook(){
       const q = BANK[i];
       t += (k + 1) + ". [" + (q.c || "未分章") + "] 错 " + (S.wrongN[i] || 0) + " 次｜已答对 " + (S.mastery[i] || 0) + "/" + TARGET + " 次\r\n";
       t += "   " + q.q + "\r\n";
-      (q.o || []).forEach((opt, j) => {
-        if(opt == null) return;
-        t += "   " + LETTERS[j] + ". " + opt + (j === q.a ? "   ← 正确答案" : "") + "\r\n";
-      });
+      if(isOpen(q)){
+        t += "   参考答案：" + String(q.ans || "（未给）").replace(/\n/g, "\r\n   ") + "\r\n";
+      }else{
+        (q.o || []).forEach((opt, j) => {
+          if(opt == null) return;
+          t += "   " + LETTERS[j] + ". " + opt + (j === q.a ? "   ← 正确答案" : "") + "\r\n";
+        });
+      }
       t += "\r\n";
     });
   }
@@ -4214,7 +4482,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "2.5";
+const APP_VER = "3.1";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
