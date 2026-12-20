@@ -13,13 +13,17 @@
 ![体积](https://img.shields.io/badge/单文件-约%20176%20KB%20·%20零依赖-2f8f76?style=flat-square)
 ![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-2f8f76?style=flat-square)
 
-<p>
-  <img src="https://github.com/user-attachments/assets/28f42dfe-d465-43cb-9600-6e237ece6c21" width="330" alt="答题页">
-  <img src="https://github.com/user-attachments/assets/24abd4ce-a5df-4282-b9cc-07c2bfe98f51" width="330" alt="背诵分析">
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/28f42dfe-d465-43cb-9600-6e237ece6c21" width="380" alt="答题页：点选项作答，答错停在本题看正确答案">
 </p>
-<p>
-  <img src="https://github.com/user-attachments/assets/41ddf930-df0d-4945-a80f-7932f6c804c4" width="330" alt="完成页错题复习">
-  <img src="https://github.com/user-attachments/assets/0f86ede2-ac3a-4774-8efa-d2a4eedd6e56" width="330" alt="12 套主题">
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/24abd4ce-a5df-4282-b9cc-07c2bfe98f51" width="380" alt="背诵分析：进度环、章节进度、还没拿下的题">
+</p>
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/41ddf930-df0d-4945-a80f-7932f6c804c4" width="380" alt="完成页：按错次排前 10 道，可勾选一起复习">
+</p>
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0f86ede2-ac3a-4774-8efa-d2a4eedd6e56" width="380" alt="设置页：12 套主题一键换">
 </p>
 
 </div>
