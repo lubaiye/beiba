@@ -252,8 +252,10 @@
     letter-spacing:2.5px; font-weight:500; box-shadow:0 8px 15px rgba(0,0,0,.1);
     transition:all .3s ease 0s;
   }
-  .continue:hover{ background:#23c483; color:#fff; box-shadow:0 15px 20px rgba(46,229,157,.4); transform:translateY(-7px) }
-  .continue:active{ transform:translateY(-1px) }
+  @media (hover: hover) and (pointer: fine){
+    .continue:hover{ background:#23c483; color:#fff; box-shadow:0 15px 20px rgba(46,229,157,.4); transform:translateY(-7px) }
+  }
+  .continue:active{ background:#23c483; color:#fff; transform:translateY(-1px) }
 
   /* ===== 完成页 ===== */
   #doneView{display:none}
@@ -1048,6 +1050,7 @@
   .nb-cta{
     --nb-py:1.3em; --nb-px:3em;
     padding:var(--nb-py) var(--nb-px);
+    min-height:44px;
     font-size:12px;
     text-transform:uppercase;
     letter-spacing:2.5px;
@@ -1061,18 +1064,37 @@
     cursor:pointer;
     outline:none;
   }
-  .nb-cta:hover:not(:disabled){
-    background-color:#23c483;
-    box-shadow:0px 15px 20px rgba(46,229,157,.4);
-    color:#fff;
-    transform:translateY(-7px);
+  /* 悬停只在真正有指针的设备上生效，触屏点完不会一直卡在绿色 */
+  @media (hover: hover) and (pointer: fine){
+    .nb-cta:hover:not(:disabled){
+      background-color:#23c483;
+      box-shadow:0px 15px 20px rgba(46,229,157,.4);
+      color:#fff;
+      transform:translateY(-7px);
+    }
   }
-  .nb-cta:active:not(:disabled){ transform:translateY(-1px) }
+  /* 触摸按下即变绿，松手恢复正常态 */
+  .nb-cta:active:not(:disabled){
+    background-color:#23c483; color:#fff;
+    box-shadow:0px 4px 10px rgba(46,229,157,.35);
+    transform:translateY(-1px);
+  }
   .nb-cta:disabled{
-    background-color:#fff; color:#9c968b; cursor:default;
-    box-shadow:0px 6px 12px rgba(0,0,0,.06);
+    background-color:#f2efe8; color:#9c968b; cursor:default;
+    box-shadow:0px 6px 12px rgba(0,0,0,.05);
   }
   .nb-cta.sm{ --nb-py:.9em; --nb-px:1.7em; font-size:12px; letter-spacing:1.6px }
+
+  /* 底部翻页：两个按钮等宽，各占一半，撑满整行 */
+  .navrow > #btnPrev, .navrow > #btnNext, .navrow > #btnExitReview{
+    flex:1 1 0; min-width:0; padding-left:0; padding-right:0;
+  }
+  @media (max-width:640px){
+    .navrow{ gap:10px }
+    .navrow > .navhint{ display:none }
+    .navrow > .nb-cta{ min-height:46px; font-size:13px; letter-spacing:2px }
+    .multibar .nb-cta{ flex:1 1 auto }
+  }
 </style>
 </head>
 <body>
@@ -2271,6 +2293,7 @@ function renderQuestion(dir){
 
   elOpts.innerHTML = "";
   clearOpenBar();
+  clearMultiBar();
   freezeOptHover();
 
   if(isOpen(item)){
@@ -2346,6 +2369,7 @@ function renderReview(dir){
 
   elOpts.innerHTML = "";
   clearOpenBar();
+  clearMultiBar();
   freezeOptHover();
 
   if(isOpen(item)){
@@ -2432,7 +2456,7 @@ function sameSet(a, b){
 function renderMultiOptions(interactive){
   elOpts.innerHTML = "";
   clearOpenBar();
-  document.querySelectorAll(".multibar").forEach(n => n.remove());
+  clearMultiBar();
   freezeOptHover();
   const item = BANK[current];
   const ord = getOrder(current);
@@ -2603,6 +2627,10 @@ function renderFeedbackMulti(sel, isRestore, isReview){
 /* ---------- 填空 / 简答题：卷面横线 ---------- */
 function clearOpenBar(){
   document.querySelectorAll(".openbar").forEach(n => n.remove());
+}
+/* 多选题的「确认答案」条：切题时必须清掉，否则会带着残留在单选题上 */
+function clearMultiBar(){
+  document.querySelectorAll(".multibar").forEach(n => n.remove());
 }
 function renderOpenBody(onPick){
   elOpts.innerHTML = "";
@@ -5020,7 +5048,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.7";
+const APP_VER = "3.8";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
