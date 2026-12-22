@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="brand/brand-banner.png" alt="背吧 · 把题库刷成肌肉记忆" width="100%">
+
 # 背吧
 
 **把题库刷成肌肉记忆**
@@ -186,11 +188,31 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 
 ---
 
+## 背背与表情包
+
+<img src="brand/brand-avatar.png" width="112" align="left" hspace="16" vspace="4">
+
+吉祥物「背背」是一只把尾巴长成书签的小松鼠——尾尖朝上、带一枚小圆孔，正好对上题卡右上角那颗收藏开关；怀里抱的米白卡片就是题库。答对举对勾、卡住抱头、通关举奖杯，六种情绪都画好了，拿去当聊天表情或文章配图都行。
+
+配色只有四个值，换主题时照着改：靛蓝 `#4B57E0`、奶油白 `#FFF4E4`、珊瑚橙 `#FF7B54`、墨蓝 `#141824`。
+
+<br clear="left">
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="brand/sticker-correct.png" width="120"><br>答对了 | <img src="brand/sticker-stuck.png" width="120"><br>卡住了 | <img src="brand/sticker-fav.png" width="120"><br>收进收藏 |
+| <img src="brand/sticker-study.png" width="120"><br>刷题中 | <img src="brand/sticker-win.png" width="120"><br>通关了 | <img src="brand/sticker-sleep.png" width="120"><br>躺平充电 |
+
+图标两枚：`brand/brand-icon.png` 是两色几何版，小到 16px 也认得出，适合做 favicon、Release 配图；`brand/brand-avatar.png` 是圆形头像版，可以直接当 GitHub 头像或群头像。
+
+---
+
 ## 仓库结构
 
 ```text
 index.html     # 全部功能，单文件（HTML + CSS + JS 内联，约 242 KB）
 README.md
+brand/         # 吉祥物「背背」：横幅、头像、图标、六枚表情贴纸
 ```
 
 安装包挂在 [Releases](https://github.com/lubaiye/beiba/releases) 的资产里，仓库不放二进制——避免每次发版把仓库撑大。
