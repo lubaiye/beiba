@@ -973,17 +973,38 @@
   .swtext b{ font-size:14px; color:var(--ink) }
   .swtext small{ font-size:11.5px; color:var(--muted); line-height:1.6 }
 
-  /* ===== 收藏 ===== */
-  .favbtn{
-    margin-left:auto; flex:none; width:34px; height:34px; border-radius:10px;
-    border:1px solid var(--line); background:#fff; cursor:pointer;
-    font-size:17px; line-height:1; color:#c2b9a4; display:grid; place-items:center;
-    transition:.15s; font-family:inherit;
+  /* ===== 收藏（Save 开关）
+     From Uiverse.io by icochran10 - https://uiverse.io/icochran10/ugly-gecko-9
+     MIT License, Copyright (c) icochran10 */
+  .favsaven{
+    margin-left:auto; flex:none; display:inline-flex; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
-  .favbtn:hover{ border-color:#e3cf8f; background:#fffdf4; color:#c9a227; transform:translateY(-1px) }
-  .favbtn.on{ background:#fdf6e4; border-color:#e6d193; color:#c9a227 }
-  .favbtn.pop{ animation: pop .3s ease }
-  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.28)} 100%{transform:scale(1)} }
+  .favsaven > input{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
+  .favsaven-pill{
+    position:relative; display:flex; align-items:center; gap:7px; overflow:hidden;
+    padding:6px 11px; border:1px solid var(--ink); border-radius:999px;
+    background:#fff; color:var(--ink);
+    font-size:11.5px; font-weight:800; letter-spacing:.6px; line-height:1;
+    transition:transform .15s ease, color .2s ease;
+  }
+  .favsaven-pill:active{ transform:scale(.9) }
+  .favsaven-txt{ position:relative; z-index:10; transition:transform .25s ease }
+  .favsaven-ico{
+    width:19px; height:19px; flex:none; display:block; fill:none; stroke:currentColor;
+    stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
+    transition:transform .5s ease;
+  }
+  /* 已收藏：书签画成实心 */
+  .favsaven > input:checked + .favsaven-pill .favsaven-ico{ fill:currentColor }
+  /* 已收藏再悬停：铺满的书签当底，字翻白 */
+  .favsaven > input:checked + .favsaven-pill:hover{ color:#fff }
+  @media (hover:hover) and (pointer:fine){
+    .favsaven-pill:hover .favsaven-txt{ transform:translateX(14px) }
+    .favsaven-pill:hover .favsaven-ico{ transform:translate(-22px,-10px) scale(7.5) }
+  }
+  .favsaven.pop{ animation: pop .3s ease }
+  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.12)} 100%{transform:scale(1)} }
   /* ===== 顶栏「收藏本」3D 手电筒开关 =====
      From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/angry-wasp-95
      MIT License, Copyright (c) KSAplay (Kenny)
@@ -1356,7 +1377,15 @@
     <div class="qmeta">
       <span class="chip" id="chapter">测试1</span>
       <span class="dots" id="dots"></span>
-      <button class="favbtn" id="favBtn" type="button" title="收藏本题（快捷键 F）" aria-label="收藏本题">☆</button>
+      <label class="favsaven" id="favSave" title="收藏本题（快捷键 F）">
+        <input type="checkbox" id="favBtn">
+        <span class="favsaven-pill">
+          <span class="favsaven-txt">收藏</span>
+          <svg class="favsaven-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"></path>
+          </svg>
+        </span>
+      </label>
     </div>
     <div class="qtext" id="qtext">加载中…</div>
     <div class="options" id="options"></div>
@@ -1398,12 +1427,12 @@
   <div class="foot-desk">
     操作：点击选项即可作答，也可用键盘 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 或 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 选择。
     翻题：<b>向左滑动</b>（或按 <kbd>→</kbd>）下一题，<b>向右滑动</b>（或按 <kbd>←</kbd>）上一题；翻过去没作答的题不会丢，稍后还会出现。
-    收藏：点题卡右上角的 ☆ 或按 <kbd>F</kbd> 收进收藏本，右上角「收藏本」随时翻看、跳转重做。
+    收藏：点题卡右上角的「收藏」开关或按 <kbd>F</kbd> 收进收藏本，右上角「收藏本」随时翻看、跳转重做。
     答对 → 自动进入下一题；答错 → 停在本题显示正确答案，点「下一题 →」（或按 <kbd>Enter</kbd> / <kbd>→</kbd>）继续，该题稍后再出现（掌握度 −1）。进度自动保存在本机浏览器。
     填空／简答题：先在题目下方横线上默一遍，再到底部点「记得」（或 <kbd>1</kbd>／<kbd>Y</kbd>）或「不记得」（或 <kbd>2</kbd>／<kbd>N</kbd>），两种都会给出参考答案，只有「记得」算通过。
   </div>
   <div class="foot-mob">
-    点选项作答 · 答对自动下一题，答错停在本题看正确答案后点「下一题 →」· 左滑下一题、右滑上一题 · 点右上角 ☆ 收藏。每题答对 5 次归档（次数可在设置里改）。进度自动保存在本机。
+    点选项作答 · 答对自动下一题，答错停在本题看正确答案后点「下一题 →」· 左滑下一题、右滑上一题 · 点右上角「收藏」开关收题。每题答对 5 次归档（次数可在设置里改）。进度自动保存在本机。
   </div>
 </footer>
 
@@ -1642,7 +1671,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.13 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.14 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -2257,11 +2286,14 @@ function isFav(i){ return S.fav.indexOf(i) >= 0; }
 
 function updateFavBtn(){
   const b = document.getElementById("favBtn");
+  const lb = document.getElementById("favSave");
   if(!b) return;
   const on = current >= 0 && isFav(current);
-  b.classList.toggle("on", on);
-  b.textContent = on ? "★" : "☆";
-  b.title = on ? "取消收藏（快捷键 F）" : "收藏本题（快捷键 F）";
+  b.checked = on;
+  if(lb){
+    lb.classList.toggle("on", on);
+    lb.title = on ? "取消收藏（快捷键 F）" : "收藏本题（快捷键 F）";
+  }
 }
 function renderFavCount(){
   const n = S.fav.length;
@@ -2280,7 +2312,7 @@ function toggleFav(i){
   renderFavCount();
   updateFavBtn();
   if(k < 0){
-    const b = document.getElementById("favBtn");
+    const b = document.getElementById("favSave");
     if(b){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
   }
   return k < 0;
@@ -2289,7 +2321,7 @@ function toggleFav(i){
 function renderFavList(){
   renderFavCount();
   if(S.fav.length === 0){
-    favListEl.innerHTML = `<div class="empty"><span>☆</span>收藏本还是空的<br>点题卡右上角的 ☆ 或按键盘 F 就能收进来</div>`;
+    favListEl.innerHTML = `<div class="empty"><span>☆</span>收藏本还是空的<br>点题卡右上角的「收藏」开关或按键盘 F 就能收进来</div>`;
     return;
   }
   favListEl.innerHTML = "";
@@ -3301,7 +3333,8 @@ function toast(msg){
 /* ---------- 按钮 / 键盘 ---------- */
 document.getElementById("btnPrev").addEventListener("click", goPrev);
 document.getElementById("btnNext").addEventListener("click", goNext);
-document.getElementById("favBtn").addEventListener("click", () => toggleFav(current));
+/* 收藏是 label+checkbox：监听 change，避免 label 转发导致触发两次 */
+document.getElementById("favBtn").addEventListener("change", () => toggleFav(current));
 /* 手电筒是 label+checkbox：监听 input，避免 label 转发导致触发两次 */
 document.getElementById("ftChk").addEventListener("click", ()=>{
   openFav();
@@ -4486,7 +4519,7 @@ const TOUR_STEPS = [
   { sel:".stats",    t:"进度一眼看清", d:"左边是总题数，右边是已通过几题，下面细条是整体进度。" },
   { sel:"#tabSet",   t:"设置挪到下面了", d:"换题库、设通关次数、换主题和背景图，点底部「设置」进。" },
   { sel:"#options",  t:"这样答题", d:"点选项作答（键盘 1-4 也行）：答对自动跳下一题，答错停在这题看正确答案。" },
-  { sel:"#favBtn",   t:"顺手收藏", d:"点右上角这颗星收进收藏本，之后可以专门刷收藏的题。" },
+  { sel:"#favSave",  t:"顺手收藏", d:"点右上角这个「收藏」开关，把这道题收进收藏本，之后可以专门刷收藏的题。" },
   { sel:"footer",    t:"翻题小技巧", d:"左滑下一题、右滑上一题；也能按卡片下方的上一题/下一题。" }
 ];
 let tourIdx = 0;
@@ -5336,7 +5369,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.13";
+const APP_VER = "3.14";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
