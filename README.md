@@ -12,7 +12,7 @@
 
 ![平台](https://img.shields.io/badge/平台-Android%20·%20Web-2f8f76?style=flat-square)
 ![题库](https://img.shields.io/badge/内置题库-思政%20100%20题%20·%20单选%2B多选-2f8f76?style=flat-square)
-![体积](https://img.shields.io/badge/单文件-约%20242%20KB-2f8f76?style=flat-square)
+![体积](https://img.shields.io/badge/单文件-约%20243%20KB-2f8f76?style=flat-square)
 ![依赖](https://img.shields.io/badge/依赖-零-2f8f76?style=flat-square)
 ![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-2f8f76?style=flat-square)
 
@@ -25,7 +25,7 @@
 | | 怎么用 | 适合 |
 | :--- | :--- | :--- |
 | 🌐 | 打开 [lubaiye.github.io/beiba](https://lubaiye.github.io/beiba/) | 什么都不装，电脑手机都能开 |
-| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.7/beiba-v3.7.apk)，点开安装 | 手机上随时刷 |
+| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.8/beiba-v3.8.apk)，点开安装 | 手机上随时刷 |
 
 > 网页和安卓是同一份代码、同一个题库、同一套同步码，进度可以互相搬。覆盖安装新版本，进度、收藏、签到都在。
 
@@ -155,6 +155,7 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 
 | 版本 | 主要变化 |
 | :--- | :--- |
+| **v3.8** | 手机端修复：触摸后按钮不再卡在绿色（悬停只在鼠标设备生效，手指按下即变绿、松手复原）；上一题 / 下一题等宽平分整行、不再挤在左侧；「确认答案」不再残留在单选题上，只在多选题出现；按钮触控高度补到 46px |
 | **v3.7** | 答题页按钮统一成新粗野主义胶囊风（白底柔影、悬停变绿上浮）：确认答案 / 上一题 / 退出复习 / 反馈区下一题一套语言；网页与安卓同步；取消 Windows 电脑版，专注网页 + 安卓 |
 | **v3.6** | 内置题库换成思政 100 题（单选 70 · 多选 30），章节按「测试 1」…「测试 5」；题库身份换新，进度独立存档；AI 整理提示词示例改成思政题材 |
 | **v3.5** | 支持多选题：勾选全部正确项点「确认答案」，集合完全一致才算对；筛选条扩成四档；导入认「（ ABD ）」「（A、C）」「答案：ABD」；AI 提示词改成四类题规则 |
