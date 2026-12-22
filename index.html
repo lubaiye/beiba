@@ -520,7 +520,7 @@
     .opt{ padding:16px 18px }
     footer{ max-width:1000px; margin:0 auto; padding:12px 28px 42px; font-size:12px }
     .gear{ cursor:pointer }
-    button, .opt, .tab, .thcard, .anwrow, details.acc > summary{ cursor:pointer }
+    button, .opt, .tab, .item-color, .anwrow, details.acc > summary{ cursor:pointer }
     .navbtn:hover{ border-color:var(--accent-line2); color:var(--accent-ink) }
 
     /* 独立页：更宽 + 双列 */
@@ -544,7 +544,7 @@
 
     #viewSet .pagewrap{ max-width:900px }
     #viewSet .accbd{ padding-bottom:14px }
-    #viewSet .themegrid{ grid-template-columns:repeat(4, 1fr) }
+    #viewSet .item-color{ width:58px; height:48px }
     #viewStats .anheat{ grid-template-columns:repeat(24, 1fr) }
   }
   .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px; flex-wrap:wrap }
@@ -840,32 +840,69 @@
   .hexerr{ color:var(--bad); font-size:11px; display:none }
   .hexerr.show{ display:inline }
 
-  /* 主题卡片：一块小预览 + 名字 */
-  .themegrid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:9px }
-  .thcard{
-    position:relative; padding:0; cursor:pointer; text-align:left; overflow:hidden;
-    border:1px solid var(--line); border-radius:13px; background:#fff;
-    box-shadow:0 1px 2px rgba(27,36,48,.04); transition:.16s;
+  /* 主题选择条
+     From Uiverse.io by Cobp - https://uiverse.io/Cobp/horrible-quail-18
+     MIT License, Copyright (c) Cobp (Fabio Cobb) */
+  .themestrip{ display:flex; justify-content:center; padding:26px 0 20px; overflow:visible }
+  @media (max-width:430px){
+    .themestrip .item-color{ width:44px; height:40px }
   }
-  .thcard:hover{ transform:translateY(-1px) }
-  .thcard.on{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent-line) }
-  .thprev{
-    height:44px; display:flex; align-items:center; justify-content:center; gap:5px;
-    border-bottom:1px solid rgba(0,0,0,.04);
+  .container-items{
+    display:flex; transform-style:preserve-3d; transform:perspective(1000px);
   }
-  .thprev .dot{ width:12px; height:12px; border-radius:50% }
-  .thprev .bar{ width:26px; height:6px; border-radius:99px }
-  .thname{
-    display:flex; align-items:center; justify-content:center; gap:4px;
-    font-size:11.5px; color:#4a4a4a; padding:6px 4px 7px;
+  .item-color{
+    position:relative; flex-shrink:0; width:50px; height:42px; padding:0;
+    border:none; outline:none; background:transparent;
+    transition:500ms cubic-bezier(.175,.885,.32,1.1); cursor:pointer;
   }
-  .thcard.on .thname{ color:var(--accent-ink); font-weight:700 }
-  .thcard.on .thname::after{ content:"✓"; font-size:11px }
+  .item-color::after{
+    position:absolute; content:""; top:0; left:50%; margin-left:-21px; width:42px; height:42px;
+    background-color:var(--color); border-radius:7px; transform:scale(1.2);
+    pointer-events:none; transition:500ms cubic-bezier(.175,.885,.32,1.1);
+  }
+  .item-color::before{
+    position:absolute; content:attr(aria-color); left:50%; bottom:54px;
+    font-size:10px; line-height:14px; white-space:nowrap;
+    transform:translateX(-50%); padding:3px 7px; background:#fff; color:#4a4a4a;
+    border-radius:7px; box-shadow:0 3px 10px rgba(27,36,48,.12);
+    pointer-events:none; opacity:0; visibility:hidden;
+    transition:500ms cubic-bezier(.175,.885,.32,1.1);
+  }
+  .item-color.on::after{
+    transform:scale(1.24);
+    box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--accent);
+  }
+  .item-color:active::after{ transform:scale(1.1) }
+  .item-color:focus::before{ opacity:1; visibility:visible }
+  @media (hover:hover) and (pointer:fine){
+    .item-color:hover{ transform:scale(1.5); z-index:9999 }
+    .item-color:hover::before{ opacity:1; visibility:visible }
+    .item-color:hover + *{ transform:scale(1.3); z-index:999 }
+    .item-color:hover + * + *{ transform:scale(1.15); z-index:998 }
+    .item-color:has(+ *:hover){ transform:scale(1.3); z-index:999 }
+    .item-color:has(+ * + *:hover){ transform:scale(1.15); z-index:998 }
+  }
+  /* 单独一行：打开自定义主色 */
+  .custopen{
+    display:flex; align-items:center; gap:9px; width:100%; margin-top:2px;
+    padding:11px 13px; border:1px dashed #e2ddd2; border-radius:12px;
+    background:#fdfcf9; color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer;
+    transition:.16s;
+  }
+  .custopen:hover{ border-color:var(--accent-line2); background:#fff }
+  .custdot{
+    width:14px; height:14px; border-radius:50%; flex:none;
+    background:var(--accent); box-shadow:0 0 0 3px var(--accent-a09);
+  }
+  .custopen .custarrow{ margin-left:auto; color:#b3aca1; font-size:14px; transition:.2s }
+  .custopen[aria-expanded="true"]{ border-style:solid; border-color:var(--accent-line2); background:#fff }
+  .custopen[aria-expanded="true"] .custarrow{ transform:rotate(90deg); color:var(--accent) }
   .themecustom{
     display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
-    font-size:11.5px; color:var(--muted);
+    margin-top:10px; padding:12px; border:1px solid var(--line); border-radius:12px;
+    background:#fdfcf9; font-size:11.5px; color:var(--muted);
   }
+  .themecustom[hidden]{ display:none }
 
   /* 意见与反馈 */
   .fbarea{
@@ -1605,7 +1642,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.12 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.13 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1652,9 +1689,14 @@
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
-        <div class="themegrid" id="setThemeGrid"></div>
-        <div class="themecustom">
-          <label class="swpick" title="点方块挑颜色"><input type="color" id="swCustom" value="#1f6f5c"><b>自定义主色</b></label>
+        <div class="themestrip">
+          <div class="container-items" id="setThemeStrip" role="group" aria-label="主题色"></div>
+        </div>
+        <button class="custopen" id="custToggle" type="button" aria-expanded="false" aria-controls="custBox">
+          <i class="custdot" aria-hidden="true"></i>自定义主色<span class="custarrow">›</span>
+        </button>
+        <div class="themecustom" id="custBox" hidden>
+          <label class="swpick" title="点方块挑颜色"><input type="color" id="swCustom" value="#1f6f5c"><b>取色器</b></label>
           <input class="hexin" id="hexCustom" type="text" maxlength="7" placeholder="#1f6f5c"
                  spellcheck="false" autocomplete="off" aria-label="输入主色色值">
           <button class="custbtn" id="hexApply" type="button">应用</button>
@@ -3828,19 +3870,16 @@ function applyTheme(base, save){
 }
 
 function renderSwatches(){
-  const box = document.getElementById("setThemeGrid");
+  const box = document.getElementById("setThemeStrip");
   if(!box) return;
   box.innerHTML = THEMES.map(t => {
     const on = t.c.toLowerCase() === String(THEME).toLowerCase();
-    return `<button class="thcard${on ? " on" : ""}" type="button" data-c="${t.c}"`
-      + ` aria-label="主题 ${t.n}" style="background:${t.bg}">`
-      + `<span class="thprev" style="background:linear-gradient(135deg,${t.g1},${t.g2})">`
-      + `<i class="dot" style="background:${t.c}"></i>`
-      + `<i class="bar" style="background:${mixColor(t.c, "#ffffff", .55)}"></i>`
-      + `</span><span class="thname">${t.n}</span></button>`;
+    return `<button class="item-color${on ? " on" : ""}" type="button" data-c="${t.c}"`
+      + ` style="--color:${t.c}" aria-color="${t.n} ${t.c}" aria-label="主题 ${t.n}"`
+      + ` aria-pressed="${on}" title="${t.n} ${t.c}"></button>`;
   }).join("");
 
-  box.querySelectorAll(".thcard").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.c)));
+  box.querySelectorAll(".item-color").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.c)));
   const c = document.getElementById("swCustom");
   if(c && c.value.toLowerCase() !== String(THEME).toLowerCase()) c.value = THEME;
   const h = document.getElementById("hexCustom");
@@ -3873,6 +3912,15 @@ function renderSwatches(){
     h.addEventListener("input", () => { if(err) err.classList.remove("show"); });
   }
   if(resetBtn) resetBtn.addEventListener("click", () => applyTheme("#1f6f5c"));
+
+  /* 单独一行的「自定义主色」按钮：展开 / 收起下面的取色器与手填色值 */
+  const toggle = document.getElementById("custToggle");
+  const box = document.getElementById("custBox");
+  if(toggle && box){
+    const sync = () => toggle.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+    toggle.addEventListener("click", () => { box.hidden = !box.hidden; sync(); });
+    sync();
+  }
 })();
 
 function applyBg(img, op, save){
@@ -5288,7 +5336,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.12";
+const APP_VER = "3.13";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
