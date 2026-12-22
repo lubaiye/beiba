@@ -547,11 +547,19 @@
     #viewSet .themegrid{ grid-template-columns:repeat(4, 1fr) }
     #viewStats .anheat{ grid-template-columns:repeat(24, 1fr) }
   }
-  .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px }
-  .pagehd h3{ font-size:19px; font-weight:800; letter-spacing:.3px; margin:0 }
-  .pagehd .cnt{ font-size:12px; color:var(--muted) }
+  .pagehd{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px; flex-wrap:wrap }
+  .pagehd h3{ font-size:19px; font-weight:800; letter-spacing:.3px; margin:0; flex:none; white-space:nowrap }
+  .pagehd .cnt{ font-size:12px; color:var(--muted); flex:none; white-space:nowrap }
 .pagehd .anexp{ margin-left:auto; display:flex; gap:8px; align-items:center }
 .pagehd .anexp button{ padding:7px 12px; font-size:12.5px; border-radius:9px; cursor:pointer; white-space:nowrap }
+  /* 窄屏：标题独占一行，操作按钮排成 2×2 等宽 */
+  @media (max-width:700px){
+    .pagehd{ gap:8px }
+    .pagehd .anexp{
+      margin-left:0; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:7px;
+    }
+    .pagehd .anexp button{ width:100%; padding:9px 6px; font-size:12px; text-align:center }
+  }
 
   /* 签到 */
   .ckhero{
@@ -1597,7 +1605,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.11 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.12 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -5280,7 +5288,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.11";
+const APP_VER = "3.12";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
