@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1f6f5c">
 <title>背吧</title>
-<meta name="description" content="背吧 · 背题库的小工具：选择／填空／简答混排，答对若干次即通关归档，也支持导入自己的题库。">
+<meta name="description" content="背吧 · 背题库的小工具：单选／多选／填空简单混排，答对若干次即通关归档，也支持导入自己的题库。">
 <link rel="icon" type="image/png" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P5g4bhdr1opzL5x5YkJclBgUn9c">
 <link rel="manifest" href="./manifest.json">
 <link rel="serviceworker" href="./sw.js">
@@ -167,6 +167,28 @@
   .opt.wrong .ltr{background:var(--bad); color:#fff}
   .opt.dim{background:#fcfbf8; border-color:#eeebe3; color:#949ba6; opacity:1}
   .opt.dim .ltr{background:#f4f1ea; color:#ada69a}
+  /* ===== 多选题 ===== */
+  .qbadge{
+    display:inline-block; margin-right:8px; padding:2px 8px; border-radius:7px; vertical-align:3px;
+    font-size:11.5px; font-weight:800; letter-spacing:.6px; color:#fff; background:var(--accent);
+  }
+  .opt.multi .ltr{ border-radius:7px }
+  .opt.sel{ border-color:var(--accent-line2); background:var(--accent-soft) }
+  .opt.sel .ltr{ background:var(--accent); color:#fff }
+  .opt.sel .txt{ font-weight:600 }
+  .multitip{ font-size:12.5px; color:var(--muted); margin:14px 2px 0 }
+  .multibar{
+    margin:16px -4px 0; padding:14px 4px 2px; border-top:1px dashed var(--line);
+    display:flex; align-items:center; gap:12px;
+  }
+  .multibar .msub{
+    flex:none; font:inherit; font-size:14px; font-weight:700; color:#fff; background:var(--accent);
+    border:0; border-radius:12px; padding:11px 22px; cursor:pointer;
+    transition:background .15s ease, opacity .15s ease;
+  }
+  .multibar .msub:hover:not(:disabled){ background:var(--accent-2) }
+  .multibar .msub:disabled{ background:#d9d4c9; cursor:default }
+  .multibar .mhint{ font-size:12.5px; color:var(--muted) }
 
   /* ===== 填空 / 简答题：卷面横线 + 记得 / 不记得 ===== */
   .openblank{ display:flex; flex-direction:column; gap:22px; margin:2px 0 20px; padding:0 2px }
@@ -1045,8 +1067,9 @@
   <!-- ===== 题型筛选（第一栏「背吧」上方） ===== -->
   <div class="filterbar" id="filterBar" role="group" aria-label="按题型筛题">
     <button class="fchip on" type="button" data-f="all">全部 <b></b></button>
-    <button class="fchip" type="button" data-f="choice">选择题 <b></b></button>
-    <button class="fchip" type="button" data-f="open">填空 / 简答 <b></b></button>
+          <button class="fchip" type="button" data-f="choice">单选 <b></b></button>
+          <button class="fchip" type="button" data-f="multi">多选 <b></b></button>
+          <button class="fchip" type="button" data-f="open">填空 / 简答 <b></b></button>
   </div>
   <!-- ===== 答题视图 ===== -->
   <section class="card" id="quizView">
@@ -1552,24 +1575,25 @@
         <summary>格式对不上？点这里复制「AI 整理提示词」，让 AI 先转成标准题库</summary>
         <pre class="promptbox" id="impPrompt">你是题库整理助手。请把我接下来提供的文档，整理成用于「记忆闯关」的纯文本题库，严格按以下规则输出：
 
-1. 保留三类题：单选题、填空题、简答题。判断题、名词解释、计算题、问答论述删除。
+1. 保留四类题：单选题、多选题、填空题、简答题。判断题、名词解释、计算题、问答论述删除。
 2. 单选题格式：题干占一行，题干中保留一个空括号，括号内写上正确答案的字母，格式：（ B ）。
-3. 单选题的选项紧跟题干另起一行，格式：A、选项内容　B、选项内容　C、选项内容　D、选项内容。四个选项必须完整，不允许出现空选项。
-4. 填空题格式：题干占一行，被挖掉的地方用空括号（ ）留空，答案写在题干下一行，格式：答案：屈服强度。
-5. 简答题格式：问题占一行，答案另起一行，格式：答案：焊缝连接、铆钉连接、螺栓连接。答案要短，控制在 120 字以内，只写要点，不要写「答：」也不要展开论述。
-6. 章节标题单独占一行并保留原样，例如：第3章 钢结构的连接。
-7. 题号连续编号，格式：1、2、3、……，每章可以重新从 1 开始。
-8. 严格保留原文的题干用词，不要改写、不要精简、不要合并或拆分选项，不要调整选项顺序。
-9. 依赖图片、公式截图、表格才能作答的题目，直接删除。
-10. 原文没有给出答案的题目，直接删除，绝对不要猜测或编造答案。
-11. 只输出整理后的题库正文，不要任何解释、前言、结语，也不要加 Markdown 代码块标记。
+3. 多选题格式：题干占一行，题干中保留一个空括号，括号内连续写上全部正确字母，中间不加任何分隔符，格式：（ ABD ）。多选题的正确字母必须是两个或两个以上；如果原文只给了一个正确项，按单选题处理。
+4. 选择题（单选、多选）的选项紧跟题干另起一行，格式：A、选项内容　B、选项内容　C、选项内容　D、选项内容。选项必须完整，不允许出现空选项；原文有五个以上选项时照实保留到 E、F。
+5. 填空题格式：题干占一行，被挖掉的地方用空括号（ ）留空，答案写在题干下一行，格式：答案：屈服强度。
+6. 简答题格式：问题占一行，答案另起一行，格式：答案：焊缝连接、铆钉连接、螺栓连接。答案要短，控制在 120 字以内，只写要点，不要写「答：」也不要展开论述。
+7. 章节标题单独占一行并保留原样，例如：第3章 钢结构的连接。
+8. 题号连续编号，格式：1、2、3、……，每章可以重新从 1 开始。
+9. 严格保留原文的题干用词，不要改写、不要精简、不要合并或拆分选项，不要调整选项顺序。
+10. 依赖图片、公式截图、表格才能作答的题目，直接删除。
+11. 原文没有给出答案的题目，直接删除，绝对不要猜测或编造答案。
+12. 只输出整理后的题库正文，不要任何解释、前言、结语，也不要加 Markdown 代码块标记。
 
 输出示例：
 第2章 钢结构材料
 1、钢材的设计强度是根据（ C ）确定的。
 A、比例极限　B、弹性极限　C、屈服点　D、极限强度
-2、同类钢种的钢板，厚度越大，（ A ）。
-A、强度越低　B、塑性越好　C、韧性越好　D、内部构造缺陷越少
+2、钢结构的主要缺点包括（ ABD ）。
+A、易腐蚀　B、不耐火　C、自重过大　D、低温冷脆　E、施工困难
 3、建筑钢材的塑性指标通常用（ ）表示。
 答案：伸长率
 4、简述钢结构的主要连接方法。
@@ -1779,7 +1803,7 @@ try{
   const tv = Number(localStorage.getItem(TKEY2));
   if(tv >= 1 && tv <= 10) TARGET = Math.round(tv);
 }catch(e){}
-const LETTERS = ["A","B","C","D"];
+const LETTERS = ["A","B","C","D","E","F"];
 
 let BANK_META = loadBankMeta();
 let BANK = BANK_META ? BANK_META.bank : BUILTIN_BANK;   // 当前题库（内置或导入）
@@ -1873,7 +1897,7 @@ function loadState(id){
       startedAt: Number(v.startedAt) || Date.now(),
       fav: Array.isArray(v.fav) ? [...new Set(v.fav.map(Number).filter(i => i >= 0 && i < N))] : [],
       shuffle: v.shuffle === true,
-      typeFilter: (v.typeFilter === "choice" || v.typeFilter === "open") ? v.typeFilter : "all"
+      typeFilter: ["choice","multi","open"].indexOf(v.typeFilter) >= 0 ? v.typeFilter : "all"
     };
   }catch(e){ return base; }
 }
@@ -1889,16 +1913,26 @@ function shuffle(arr){
   }
   return arr;
 }
-/* 题型筛选：all 全部 / choice 选择题 / open 填空·简答 */
+/* 题型：单选（默认） / 多选（t:"multi"，a 为正确选项下标数组） / 填空·简答（t:"open"） */
+function isMulti(q){ return !!q && q.t === "multi" && Array.isArray(q.a); }
+function isChoice(q){ return !!q && !isOpen(q) && !isMulti(q); }
+function filterName(f){
+  return f === "open" ? "填空 / 简答" : f === "multi" ? "多选题" : f === "choice" ? "单选题" : "全部";
+}
 function typeMatch(i){
   const f = S.typeFilter || "all";
   if(f === "all") return true;
-  return f === "open" ? isOpen(BANK[i]) : !isOpen(BANK[i]);
+  if(f === "open") return isOpen(BANK[i]);
+  if(f === "multi") return isMulti(BANK[i]);
+  return isChoice(BANK[i]);
 }
 function typeStat(f){
   let total = 0, pass = 0;
   for(let i = 0; i < N; i++){
-    const hit = f === "all" ? true : (f === "open" ? isOpen(BANK[i]) : !isOpen(BANK[i]));
+    const hit = f === "all" ? true
+      : f === "open" ? isOpen(BANK[i])
+      : f === "multi" ? isMulti(BANK[i])
+      : isChoice(BANK[i]);
     if(!hit) continue;
     total++;
     if(S.mastery[i] >= TARGET) pass++;
@@ -1924,7 +1958,7 @@ function renderFilterBar(){
   });
 }
 function setTypeFilter(f){
-  if(f !== "all" && f !== "choice" && f !== "open") f = "all";
+  if(["all","choice","multi","open"].indexOf(f) < 0) f = "all";
   if((S.typeFilter || "all") === f){ renderFilterBar(); return; }
   S.typeFilter = f;
   saveState();
@@ -1932,11 +1966,12 @@ function setTypeFilter(f){
   clearTimeout(timer);
   if(reviewMode) leaveReview();
   queue = []; history = []; picks = {}; orders = {}; current = -1; locked = false;
+  multiSel = [];
   viewDone.style.display = "none";
   viewQuiz.style.display = "flex";
   const st = typeStat(f);
   if(st.total === 0){
-    toast("这份题库里没有" + (f === "open" ? "填空 / 简答" : "选择题"));
+    toast("这份题库里没有" + filterName(f));
     S.typeFilter = "all";
     saveState();
     renderFilterBar();
@@ -1947,7 +1982,7 @@ function setTypeFilter(f){
   if(st.pass >= st.total){ showDone(); return; }
   buildQueue();
   goNext();
-  toast(f === "all" ? "显示全部题型" : (f === "open" ? "只看填空 / 简答" : "只看选择题"));
+  toast(f === "all" ? "显示全部题型" : "只看" + filterName(f));
 }
 
 /* ---------- 顶栏 ---------- */
@@ -2207,9 +2242,12 @@ let reorderPending = false;    // 改了「打乱选项」后，回背吧页时�
    答题只给「记得 / 不记得」：记得 = 答对并累计掌握度，不记得 = 答错、稍后再出现。
    两种选择都当场把参考答案摊开。 */
 function isOpen(q){ return !!q && q.t === "open"; }
+/* 答案文本：单选给字母＋内容，多选给全部正确项，填空简答给参考答案 */
 function answerText(q){
   if(!q) return "";
-  return isOpen(q) ? String(q.ans == null ? "" : q.ans) : (LETTERS[q.a] + "．" + q.o[q.a]);
+  if(isOpen(q)) return String(q.ans == null ? "" : q.ans);
+  if(isMulti(q)) return q.a.slice().sort((a, b) => a - b).map(i => LETTERS[i] + "．" + q.o[i]).join("　");
+  return LETTERS[q.a] + "．" + q.o[q.a];
 }
 
 /* 「打乱选项」开启时给每题固定一个排列，回看/重做沿用，保证同屏字母与选项对得上 */
@@ -2250,7 +2288,7 @@ function renderQuestion(dir){
 
   elChapter.textContent = item.c;
   renderDots(current);
-  elQ.textContent = item.q;
+  elQ.innerHTML = (isMulti(item) ? '<span class="qbadge">多选</span>' : "") + escapeHtml(item.q);
   elFb.innerHTML = "";
   viewQuiz.classList.remove("locked");
 
@@ -2264,6 +2302,23 @@ function renderQuestion(dir){
       locked = true;
       paintOpenPick(pick === "y");
       renderOpenFeedback(pick === "y", true);
+      viewQuiz.classList.add("locked");
+    }else{
+      locked = false;
+    }
+    updateNav();
+    updateFavBtn();
+    playAnim(dir);
+    return;
+  }
+
+  if(isMulti(item)){
+    multiSel = answered ? pick.slice() : [];
+    renderMultiOptions(!answered);
+    if(answered){
+      locked = true;
+      paintMultiOptions(pick);
+      renderFeedbackMulti(pick, true, false);
       viewQuiz.classList.add("locked");
     }else{
       locked = false;
@@ -2308,7 +2363,7 @@ function renderReview(dir){
   elChapter.textContent = item.c;
   elDots.innerHTML = rvLabel() +
     (RV.answered ? `<span>已答 ${RV.answered} 题 · 对 ${RV.correct}</span>` : ``);
-  elQ.textContent = item.q;
+  elQ.innerHTML = (isMulti(item) ? '<span class="qbadge">多选</span>' : "") + escapeHtml(item.q);
   elFb.innerHTML = "";
   viewQuiz.classList.remove("locked");
 
@@ -2322,6 +2377,22 @@ function renderReview(dir){
       locked = true;
       paintOpenPick(pick === "y");
       renderOpenFeedbackReview(pick === "y", true);
+    }else{
+      locked = false;
+    }
+    updateNav();
+    updateFavBtn();
+    playAnim(dir);
+    return;
+  }
+
+  if(isMulti(item)){
+    multiSel = answered ? pick.slice() : [];
+    renderMultiOptions(!answered);
+    if(answered){
+      locked = true;
+      paintMultiOptions(pick);
+      renderFeedbackMulti(pick, true, true);
     }else{
       locked = false;
     }
@@ -2355,7 +2426,204 @@ function renderReview(dir){
   playAnim(dir);
 }
 
-/* ---------- 填空 / 简答题：卷面横线 + 记得 / 不记得 ---------- */
+/* ---------- 多选题：勾选 + 确认 ---------- */
+let multiSel = [];              // 当前这道题已勾选的选项（原始索引），提交前的临时状态
+
+/* 屏幕位置 ← 原始索引（打乱开启时按排列换算） */
+function ordIndex(qi, real){
+  const ord = orders[qi] || null;
+  const k = ord ? ord.indexOf(real) : real;
+  return k < 0 ? 99 : k;
+}
+function ordLetter(qi, real){
+  const k = ordIndex(qi, real);
+  return k >= LETTERS.length ? "?" : LETTERS[k];
+}
+function lettersOf(list, qi){
+  return list.slice()
+    .sort((a, b) => ordIndex(qi, a) - ordIndex(qi, b))
+    .map(i => ordLetter(qi, i)).join("");
+}
+function sameSet(a, b){
+  if(a.length !== b.length) return false;
+  const x = a.slice().sort((p, q) => p - q), y = b.slice().sort((p, q) => p - q);
+  for(let i = 0; i < x.length; i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+
+/* 把多选选项画出来；interactive=false 用于回看已答过的题 */
+function renderMultiOptions(interactive){
+  elOpts.innerHTML = "";
+  clearOpenBar();
+  document.querySelectorAll(".multibar").forEach(n => n.remove());
+  freezeOptHover();
+  const item = BANK[current];
+  const ord = getOrder(current);
+  (ord || item.o.map((_, i) => i)).forEach((realIdx, showAt) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt multi" + (multiSel.indexOf(realIdx) >= 0 ? " sel" : "");
+    b.dataset.real = String(realIdx);
+    b.innerHTML = `<span class="ltr">${LETTERS[showAt]}</span><span class="txt"></span>`;
+    b.querySelector(".txt").textContent = item.o[realIdx];
+    if(interactive){
+      b.addEventListener("click", () => toggleMulti(realIdx));
+    }else{
+      b.disabled = true;
+    }
+    elOpts.appendChild(b);
+  });
+  if(!interactive) return;
+
+  const tip = document.createElement("div");
+  tip.className = "multitip";
+  tip.textContent = "多选题：选出全部正确项，选完点「确认答案」";
+  elOpts.appendChild(tip);
+
+  const bar = document.createElement("div");
+  bar.className = "multibar";
+  bar.innerHTML = `<button class="msub" type="button" id="btnSubmitMulti">确认答案</button><span class="mhint"></span>`;
+  elFb.parentNode.insertBefore(bar, elFb);
+  bar.querySelector("#btnSubmitMulti").addEventListener("click", submitMulti);
+  syncMultiBar();
+}
+
+function syncMultiBar(){
+  const bar = document.querySelector(".multibar");
+  if(!bar) return;
+  const btn = bar.querySelector("#btnSubmitMulti");
+  const hint = bar.querySelector(".mhint");
+  if(btn) btn.disabled = multiSel.length === 0;
+  if(hint) hint.textContent = multiSel.length ? `已选 ${multiSel.length} 项` : "至少选一项";
+}
+
+function toggleMulti(realIdx){
+  if(locked) return;
+  const k = multiSel.indexOf(realIdx);
+  if(k >= 0) multiSel.splice(k, 1); else multiSel.push(realIdx);
+  elOpts.querySelectorAll(".opt.multi").forEach(b => {
+    const real = Number(b.dataset.real);
+    b.classList.toggle("sel", multiSel.indexOf(real) >= 0);
+  });
+  syncMultiBar();
+}
+
+/* 已作答的着色：正确项一律标绿（漏选也标出来），错选标红，其余置灰 */
+function paintMultiOptions(sel){
+  const item = BANK[current];
+  elOpts.querySelectorAll(".opt.multi").forEach(b => {
+    const real = Number(b.dataset.real);
+    b.disabled = true;
+    b.classList.remove("sel", "correct", "wrong", "dim");
+    if(item.a.indexOf(real) >= 0) b.classList.add("correct");
+    else if(sel.indexOf(real) >= 0) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  document.querySelectorAll(".multibar").forEach(n => n.remove());
+  elOpts.querySelectorAll(".multitip").forEach(n => n.remove());
+}
+
+function submitMulti(){
+  if(locked || current < 0) return;
+  if(!multiSel.length){ toast("先勾选答案"); return; }
+  if(reviewMode) reviewAnswerMulti(multiSel.slice());
+  else answerMulti(multiSel.slice());
+}
+
+/* 正常答题：全对才算过，全对 +1 掌握度、答错 −1 并稍后再出现 */
+function answerMulti(sel){
+  if(reviewMode) return;
+  if(locked || current < 0) return;
+  const item = BANK[current];
+  if(!isMulti(item) || !sel.length) return;
+  locked = true;
+  clearTimeout(timer);
+
+  const ok = sameSet(sel, item.a);
+  picks[current] = sel.slice();
+  paintMultiOptions(sel);
+
+  S.answered++;
+  if(ok){
+    S.correct++;
+    S.mastery[current] = Math.min(10, S.mastery[current] + 1);
+  }else{
+    S.mastery[current] = Math.max(0, S.mastery[current] - 1);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+  }
+  renderDots(current);
+  renderFeedbackMulti(sel, false, false);
+  viewQuiz.classList.add("locked");
+
+  saveState();
+  renderHeader();
+  bumpDaily(1);
+
+  if(S.mastery[current] < TARGET){
+    requeue(current, ok ? 7 + Math.floor(Math.random() * 4) : 3);
+  }
+  timer = ok ? setTimeout(goNext, 900) : null;
+}
+
+function reviewAnswerMulti(sel){
+  if(!reviewMode) return;
+  if(locked || current < 0) return;
+  const item = BANK[current];
+  if(!isMulti(item) || !sel.length) return;
+  locked = true;
+  clearTimeout(timer);
+
+  const ok = sameSet(sel, item.a);
+  rpicks[current] = sel.slice();
+  paintMultiOptions(sel);
+
+  RV.answered++;
+  if(ok) RV.correct++;
+  else{
+    if(RV.wrong.indexOf(current) < 0) RV.wrong.push(current);
+    if(!Array.isArray(S.wrongN)) S.wrongN = new Array(BANK.length).fill(0);
+    S.wrongN[current] = (S.wrongN[current] || 0) + 1;
+    saveState();
+  }
+
+  renderFeedbackMulti(sel, false, true);
+  viewQuiz.classList.add("locked");
+  updateReviewLabel();
+  timer = ok ? setTimeout(goNext, 700) : null;
+}
+
+function renderFeedbackMulti(sel, isRestore, isReview){
+  const item = BANK[current];
+  const ok = sameSet(sel, item.a);
+  const rightTxt = item.a.slice()
+    .sort((a, b) => ordIndex(current, a) - ordIndex(current, b))
+    .map(i => `${ordLetter(current, i)}．${escapeHtml(item.o[i])}`).join("　");
+  if(ok){
+    elFb.innerHTML = `<span class="fb-title ok">✓ 答对了</span>` +
+      `<span class="fb-body">正确答案：<b>${rightTxt}</b>` +
+        (isReview ? `　本轮第 ${RV.answered} 题`
+          : (S.mastery[current] >= TARGET ? `　这题已完成 ${TARGET} 次，归档不再出现` : ``)) +
+      `</span>` +
+      (isRestore ? `<button class="continue" type="button" id="btnContinue">下一题 →</button>` : ``);
+  }else{
+    const missed = item.a.filter(i => sel.indexOf(i) < 0).length;
+    const extra = sel.filter(i => item.a.indexOf(i) < 0).length;
+    const tail = isReview ? `　本轮第 ${RV.answered} 题`
+      : isRestore ? ``
+      : `　${missed ? "漏选 " + missed + " 项" : ""}${missed && extra ? "、" : ""}${extra ? "多选 " + extra + " 项" : ""}　本题稍后再出现`;
+    elFb.innerHTML = `<span class="fb-title no">✕ 答错了</span>` +
+      `<span class="fb-body">` +
+        (isRestore ? `当时选的是 <b>${lettersOf(sel, current) || "—"}</b>　` : ``) +
+        `正确答案：<b>${rightTxt}</b>` + tail +
+      `</span>` +
+      `<button class="continue" type="button" id="btnContinue">下一题 →</button>`;
+  }
+  const nb = document.getElementById("btnContinue");
+  if(nb) nb.addEventListener("click", goNext);
+}
+
+/* ---------- 填空 / 简答题：卷面横线 ---------- */
 function clearOpenBar(){
   document.querySelectorAll(".openbar").forEach(n => n.remove());
 }
@@ -2708,7 +2976,7 @@ function showDone(){
   const dt = document.getElementById("doneTitle");
   if(dt) dt.textContent = onlyType ? "这个题型已经背完了" : "全部通关，题库已清空";
   document.getElementById("doneSub").textContent = onlyType
-    ? `${f === "open" ? "填空 / 简答" : "选择题"} ${fst.total} 道已全部背完。全库还有 ${N - passedCount()} 道没通关，点上面的「全部」继续背。`
+    ? `${filterName(f)} ${fst.total} 道已全部背完。全库还有 ${N - passedCount()} 道没通关，点上面的「全部」继续背。`
     : `${N} 道题每题答对 ${TARGET} 次，全部归档完成。本机累计作答 ${S.answered} 次，用时约 ${mins} 分钟。`;
   renderDoneWrong();
   renderHeader();
@@ -2845,6 +3113,20 @@ document.addEventListener("keydown", e => {
   if(reviewMode && e.key === "Escape"){ e.preventDefault(); exitReview(); return; }
   if(e.key === "ArrowRight"){ e.preventDefault(); goNext(); return; }
   if(e.key === "ArrowLeft"){ e.preventDefault(); goPrev(); return; }
+  /* 多选题：数字 / 字母切换勾选，Enter 提交 */
+  if(!locked && current >= 0 && isMulti(BANK[current]) && !favModal.classList.contains("open")){
+    const kmap = {"1":0,"2":1,"3":2,"4":3,"5":4,"6":5,"A":0,"B":1,"C":2,"D":3,"E":4,"F":5};
+    const kk = (e.key || "").length === 1 ? e.key.toUpperCase() : "";
+    if(kk && (kk in kmap)){
+      e.preventDefault();
+      const ord = orders[current] || null;
+      const real = ord ? ord[kmap[kk]] : kmap[kk];
+      if(real != null && real < BANK[current].o.length) toggleMulti(real);
+      return;
+    }
+    if(e.key === "Enter"){ e.preventDefault(); submitMulti(); return; }
+    return;
+  }
   if(e.key === "Enter" && (locked || reviewMode)){ e.preventDefault(); goNext(); return; }
   const k = (e.key || "").toUpperCase();
   if(k === "F"){ e.preventDefault(); toggleFav(current); return; }
@@ -2944,10 +3226,10 @@ async function readDocFile(file){
   return await file.text();
 }
 
-/* 从一段文字里拆出「题干 + A/B/C/D 选项」 */
+/* 从一段文字里拆出「题干 + A–F 选项」 */
 function splitStemOptions(text){
   const s = text.replace(/\n/g, " ").replace(/[ \t]{2,}/g, "  ");
-  const re = /(^|[\s、，,；;：:（(])([A-D])\s*([、.．)）:：])/g;
+  const re = /(^|[\s、，,；;：:（(])([A-F])\s*([、.．)）:：])/g;
   const marks = [];
   let m;
   while((m = re.exec(s))){
@@ -2979,12 +3261,18 @@ function splitStemOptions(text){
   return { stem, opts };
 }
 
-/* 从题干里找正确答案 */
+/* 从题干里找正确答案：括号里的字母（可多个，如（ ABD ）或（A、C）） */
 function pickAnswer(stem){
-  const paren = stem.match(/[（(]\s*([A-Da-d])\s*[）)]/);
-  if(paren) return { letter: paren[1].toUpperCase(), index: paren.index, raw: paren[0] };
-  const tail = stem.match(/答\s*案\s*[：:]\s*([A-Da-d])/);
-  if(tail) return { letter: tail[1].toUpperCase(), index: -1, raw: tail[0] };
+  const paren = stem.match(/[（(]\s*([A-Fa-f](?:\s*[、,，\/]?\s*[A-Fa-f]){0,5})\s*[）)]/);
+  if(paren){
+    const ls = [...new Set(paren[1].toUpperCase().replace(/[^A-F]/g, "").split(""))];
+    if(ls.length) return { letters: ls, index: paren.index, raw: paren[0] };
+  }
+  const tail = stem.match(/答\s*案\s*[：:]\s*([A-Fa-f](?:\s*[、,，\/]?\s*[A-Fa-f]){0,5})/);
+  if(tail){
+    const ls = [...new Set(tail[1].toUpperCase().replace(/[^A-F]/g, "").split(""))];
+    if(ls.length) return { letters: ls, index: -1, raw: tail[0] };
+  }
   return null;
 }
 
@@ -3028,31 +3316,37 @@ function parseQuestions(raw){
 
   const questions = [];
   const seen = new Set();
-  let noAnswer = 0, badOpt = 0, dup = 0, needFig = 0, openCnt = 0;
+  let noAnswer = 0, badOpt = 0, dup = 0, needFig = 0, openCnt = 0, multiCnt = 0;
   const FIG = /(下图|上图|图示|如图所示|如下图所示|如下图|见图)/;
 
   for(const b of blocks){
     const ext = extractAnsLine(b.text);      // 块尾「答案：…」
     const body = ext ? ext.stem : b.text;
 
-    /* ---------- 1) 选择题：有 A–D 选项 + 能在括号里认出答案 ---------- */
+    /* ---------- 1) 选择题（单选 / 多选）：有 A–F 选项 + 能在括号里认出答案 ---------- */
     const sp = splitStemOptions(body);
-    const letters = sp ? Object.keys(sp.opts).filter(l => "ABCD".includes(l)).sort().slice(0, 4) : [];
+    const letters = sp ? Object.keys(sp.opts).filter(l => "ABCDEF".includes(l)).sort().slice(0, 6) : [];
     const optOk = !!sp && letters.length >= 2 && !letters.some(l => !sp.opts[l] || sp.opts[l].length < 2);
 
     if(optOk){
-      let ansLetter = "";
+      let ansLetters = [];
       const pickA = pickAnswer(sp.stem);
-      if(pickA && letters.includes(pickA.letter)) ansLetter = pickA.letter;
-      if(!ansLetter && ext && /^[A-Da-d]$/.test(ext.ans) && letters.includes(ext.ans.toUpperCase())) ansLetter = ext.ans.toUpperCase();
-      if(!ansLetter){
+      if(pickA){
+        const hit = pickA.letters.filter(l => letters.includes(l));
+        if(hit.length === pickA.letters.length && hit.length) ansLetters = hit;
+      }
+      if(!ansLetters.length && ext){
+        const ls = [...new Set(ext.ans.toUpperCase().replace(/[^A-F]/g, "").split(""))];
+        if(ls.length && ls.every(l => letters.includes(l))) ansLetters = ls;
+      }
+      if(!ansLetters.length){
         const pm = sp.stem.match(/[（(]\s*([^（()）]{1,40}?)\s*[）)]/);
         if(pm){
           const k = letters.find(l => sp.opts[l].replace(/\s+/g, "") === pm[1].replace(/\s+/g, ""));
-          if(k) ansLetter = k;
+          if(k) ansLetters = [k];
         }
       }
-      if(!ansLetter){ noAnswer++; continue; }
+      if(!ansLetters.length){ noAnswer++; continue; }
 
       let stem = sp.stem;
       const pickB = pickAnswer(stem);
@@ -3070,7 +3364,13 @@ function parseQuestions(raw){
       const key = stem + "|" + o.join("|");
       if(seen.has(key)){ dup++; continue; }
       seen.add(key);
-      questions.push({ c: b.chapter || "未分类", q: stem, o, a: letters.indexOf(ansLetter) });
+      const idxs = ansLetters.map(l => letters.indexOf(l)).filter(i => i >= 0).sort((a, b) => a - b);
+      if(idxs.length >= 2){
+        questions.push({ c: b.chapter || "未分类", q: stem, o, t: "multi", a: idxs });
+        multiCnt++;
+      }else{
+        questions.push({ c: b.chapter || "未分类", q: stem, o, a: idxs[0] });
+      }
       continue;
     }
 
@@ -3078,7 +3378,7 @@ function parseQuestions(raw){
     let stem = body.replace(/\s+/g, " ").trim();
     let ans = ext ? ext.ans.trim() : "";
     const pm = stem.match(/[（(]\s*([^（()）]{1,80}?)\s*[）)]/);
-    if(!ans && pm && !/^[A-Da-d]$/.test(pm[1].trim())) ans = pm[1].trim();
+    if(!ans && pm && !/^[A-Fa-f]$/.test(pm[1].trim())) ans = pm[1].trim();
     if(!ans){ noAnswer++; continue; }
     if(pm) stem = stem.replace(pm[0], "（　）");
     if(stem.length < 4){ badOpt++; continue; }
@@ -3091,7 +3391,7 @@ function parseQuestions(raw){
     openCnt++;
   }
 
-  return { questions, noAnswer, badOpt, dup, needFig, openCnt, chapters: new Set(questions.map(q => q.c)).size };
+  return { questions, noAnswer, badOpt, dup, needFig, openCnt, multiCnt, chapters: new Set(questions.map(q => q.c)).size };
 }
 
 function impStatus(html){ impStatEl.innerHTML = html; }
@@ -3106,6 +3406,7 @@ function renderPreview(list){
     a.textContent = "正确答案：" + answerText(item);
     const o = document.createElement("div"); o.className = "io";
     o.textContent = isOpen(item) ? "（填空题／简答题：作答时点「记得 / 不记得」）"
+      : isMulti(item) ? "（多选题：勾选全部正确项后点「确认答案」）　" + item.o.map((t, i) => LETTERS[i] + "．" + t).join("　")
       : item.o.map((t, i) => LETTERS[i] + "．" + t).join("　");
     d.appendChild(q); d.appendChild(a); d.appendChild(o);
     impListEl.appendChild(d);
@@ -3130,7 +3431,7 @@ async function handleImpFile(file){
     pendingLabel = file.name.replace(/\.(docx|txt|md)$/i, "").slice(0, 20);
     impStatus(
       `识别到 <b>${n}</b> 道题，分属 ${res.chapters} 个章节` +
-      (res.openCnt ? `（其中填空／简答 ${res.openCnt} 道）` : ``) + `。` +
+      ((res.multiCnt || res.openCnt) ? `（多选 ${res.multiCnt} 道 · 填空／简答 ${res.openCnt} 道）` : ``) + `。` +
       `已跳过：无答案 ${res.noAnswer} 道、选项不完整 ${res.badOpt} 道` +
       (res.needFig ? `、需配图 ${res.needFig} 道` : ``) +
       (res.dup ? `、重复 ${res.dup} 道` : ``) + `。`
@@ -4742,7 +5043,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.4";
+const APP_VER = "3.5";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
