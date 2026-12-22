@@ -986,22 +986,43 @@
     padding:6px 11px; border:1px solid var(--ink); border-radius:999px;
     background:#fff; color:var(--ink);
     font-size:11.5px; font-weight:800; letter-spacing:.6px; line-height:1;
-    transition:transform .15s ease, color .2s ease;
+    transition:transform .15s ease, background .2s ease, border-color .2s ease, color .2s ease;
   }
   .favsaven-pill:active{ transform:scale(.9) }
   .favsaven-txt{ position:relative; z-index:10; transition:transform .25s ease }
   .favsaven-ico{
     width:19px; height:19px; flex:none; display:block; fill:none; stroke:currentColor;
     stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
-    transition:transform .5s ease;
+    transition:transform .35s ease;
   }
   /* 已收藏：书签画成实心 */
   .favsaven > input:checked + .favsaven-pill .favsaven-ico{ fill:currentColor }
-  /* 已收藏再悬停：铺满的书签当底，字翻白 */
-  .favsaven > input:checked + .favsaven-pill:hover{ color:#fff }
+  /* 悬停：整颗胶囊换成主题色底，书签放大亮出来，文字让一点位
+     （不做「白底白字」的反转，触摸设备 hover 粘住时也不会看不见内容） */
   @media (hover:hover) and (pointer:fine){
-    .favsaven-pill:hover .favsaven-txt{ transform:translateX(14px) }
-    .favsaven-pill:hover .favsaven-ico{ transform:translate(-22px,-10px) scale(7.5) }
+    .favsaven-pill:hover{
+      background:var(--accent); border-color:var(--accent); color:#fff;
+    }
+    .favsaven-pill:hover .favsaven-txt{ transform:translateX(5px) }
+    .favsaven-pill:hover .favsaven-ico{ transform:scale(1.5) }
+  }
+  /* 没有真正指针的设备：把 hover 效果收回去，别留在一半的状态 */
+  @media (hover:none){
+    .favsaven-pill:hover{
+      background:#fff; border-color:var(--ink); color:var(--ink);
+    }
+    .favsaven-pill:hover .favsaven-txt{ transform:none }
+    .favsaven-pill:hover .favsaven-ico{ transform:none }
+  }
+  /* 触摸屏上（哪怕浏览器谎报 hover:hover）同样收回 */
+  html.is-touch .favsaven-pill:hover{
+    background:#fff; border-color:var(--ink); color:var(--ink);
+  }
+  html.is-touch .favsaven-pill:hover .favsaven-txt{ transform:none }
+  html.is-touch .favsaven-pill:hover .favsaven-ico{ transform:none }
+  /* 触摸屏上给「已收藏」一个底色，点完一眼能看出状态 */
+  html.is-touch .favsaven > input:checked + .favsaven-pill{
+    background:var(--accent-soft); border-color:var(--accent-line2);
   }
   .favsaven.pop{ animation: pop .3s ease }
   @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.12)} 100%{transform:scale(1)} }
@@ -1671,7 +1692,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.14 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.15 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1950,6 +1971,9 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 
 <div class="toast" id="toast"></div>
 <script>
+/* 触摸设备标记：有些移动浏览器会把 :hover 粘在刚点过的元素上，
+   用它把「悬停才出」的样式收回，避免点完停在一半的状态 */
+if(navigator.maxTouchPoints > 0) document.documentElement.classList.add("is-touch");
 /* ==================================================================
    内置题库：源自《思政理论测试题目与正确答案汇总》
    共 100 题（单选 70 · 多选 30），按 5 套测试各 20 题分章
@@ -5369,7 +5393,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.14";
+const APP_VER = "3.15";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
