@@ -8,15 +8,15 @@
 
 答对才走 · 答错回头 · 按掌握度归档
 
-[![在线体验](https://img.shields.io/badge/立刻开背-lubaiye.github.io%2Fbeiba-1f6f5c?style=for-the-badge&logo=githubpages&logoColor=white)](https://lubaiye.github.io/beiba/)
-[![最新版本](https://img.shields.io/github/v/release/lubaiye/beiba?style=for-the-badge&color=1f6f5c&label=release)](https://github.com/lubaiye/beiba/releases/latest)
-[![Stars](https://img.shields.io/github/stars/lubaiye/beiba?style=for-the-badge&color=b98a1e&label=stars)](https://github.com/lubaiye/beiba/stargazers)
+[![在线体验](https://img.shields.io/badge/立刻开背-lubaiye.github.io%2Fbeiba-4b57e0?style=for-the-badge&logo=githubpages&logoColor=white)](https://lubaiye.github.io/beiba/)
+[![最新版本](https://img.shields.io/github/v/release/lubaiye/beiba?style=for-the-badge&color=4b57e0&label=release)](https://github.com/lubaiye/beiba/releases/latest)
+[![Stars](https://img.shields.io/github/stars/lubaiye/beiba?style=for-the-badge&color=ff7b54&label=stars)](https://github.com/lubaiye/beiba/stargazers)
 
-![平台](https://img.shields.io/badge/平台-Android%20·%20Web-2f8f76?style=flat-square)
-![题库](https://img.shields.io/badge/内置题库-思政%20100%20题%20·%20单选%2B多选-2f8f76?style=flat-square)
-![体积](https://img.shields.io/badge/单文件-约%20274%20KB-2f8f76?style=flat-square)
-![依赖](https://img.shields.io/badge/依赖-零-2f8f76?style=flat-square)
-![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-2f8f76?style=flat-square)
+![平台](https://img.shields.io/badge/平台-Android%20·%20Web-6872e5?style=flat-square)
+![题库](https://img.shields.io/badge/内置题库-思政%20100%20题%20·%20单选%2B多选-6872e5?style=flat-square)
+![体积](https://img.shields.io/badge/单文件-约%20274%20KB-6872e5?style=flat-square)
+![依赖](https://img.shields.io/badge/依赖-零-6872e5?style=flat-square)
+![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-6872e5?style=flat-square)
 
 </div>
 
