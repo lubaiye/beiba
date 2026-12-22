@@ -20,6 +20,7 @@
     --ink:#1b2430; --muted:#6b7684; --line:#e7e3da; --bg:#f6f4ef;
     --accent:#1f6f5c; --accent-2:#2f8f76; --accent-soft:#e8f3ee;
     --accent-line:#cfe6dc; --accent-line2:#bfd8ce; --accent-ink:#264a41;
+    --accent-glow:rgba(31,111,92,.42); --accent-a09:rgba(31,111,92,.09); --accent-a04:rgba(31,111,92,.04);
     --bg-glow1:#e9efe9; --bg-glow2:#f3ecdf;
     --gold:#b98a1e;
     --bad:#c0392b; --bad-soft:#fdecea; --good:#1f7a63; --good-soft:#e9f6f1;
@@ -125,7 +126,7 @@
   }
   .fchip b{ font-size:11.5px; font-weight:700; color:#a49b8b; font-variant-numeric:tabular-nums; letter-spacing:.2px }
   .fchip:hover{ color:var(--ink); border-color:#cfc9bd }
-  .fchip.on{ color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:0 8px 18px -10px rgba(31,111,92,.65) }
+  .fchip.on{ color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:0 8px 18px -10px var(--accent-glow) }
   .fchip.on b{ color:rgba(255,255,255,.9) }
   .fchip.on:hover{ color:#fff; background:var(--accent-2); border-color:var(--accent-2) }
   @media (max-width:560px){
@@ -151,13 +152,13 @@
   }
   /* hover 高亮只在真用鼠标的桌面上生效：触屏没有 hover，避免选项残留绿底被误看成"已选中" */
   @media (hover:hover) and (pointer:fine){
-    .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fcfefd; transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28)}
+    .opt:hover:not(:disabled){border-color:var(--accent-line2); background:#fcfefd; transform:translateY(-1px); box-shadow:0 8px 20px -8px var(--accent-glow)}
     .opt:hover:not(:disabled) .ltr{ background:var(--accent-soft); color:var(--accent) }
     /* 刚渲染的瞬间不受鼠标位置影响，避免同一条选项时白时绿 */
     .options.nohover .opt:hover:not(:disabled){border-color:var(--line); background:#fff; transform:none; color:var(--ink); box-shadow:0 1px 2px rgba(27,36,48,.025)}
     .options.nohover .opt:hover:not(:disabled) .ltr{background:#f4f1ea; color:#8d8577}
   }
-  .opt:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 6px -2px rgba(31,111,92,.2) }
+  .opt:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 6px -2px var(--accent-glow) }
   .opt:disabled{cursor:default}
   .opt:focus{outline:none}
   .opt:focus-visible{outline:2px solid var(--accent-line2); outline-offset:2px}
@@ -222,13 +223,13 @@
   .openopt.remember{ color:var(--accent) }
   .openopt.forget{ color:#8a8377 }
   @media (hover:hover) and (pointer:fine){
-    .openopt:hover:not(:disabled){ border-color:var(--accent-line2); transform:translateY(-1px); box-shadow:0 8px 20px -8px rgba(31,111,92,.28) }
+    .openopt:hover:not(:disabled){ border-color:var(--accent-line2); transform:translateY(-1px); box-shadow:0 8px 20px -8px var(--accent-glow) }
     .openopt.forget:hover:not(:disabled){ border-color:var(--line); box-shadow:0 6px 16px -8px rgba(27,36,48,.18) }
   }
   .openopt:active:not(:disabled){ transform:translateY(0) }
   .openopt:disabled{ cursor:default; opacity:.5; transform:none; box-shadow:none }
   .openopt.picked{ opacity:1 }
-  .openopt.picked.remember{ border-color:var(--accent-line2); background:var(--good-soft) }
+  .openopt.picked.remember{ border-color:var(--accent-line2); background:var(--accent-soft) }
   .openopt.picked.forget{ border-color:#f0b8b1; background:var(--bad-soft); color:var(--bad) }
   .fb-ans{
     flex-basis:100%; margin-top:2px; padding:12px 14px; border-radius:12px;
@@ -253,9 +254,9 @@
     transition:all .3s ease 0s;
   }
   @media (hover: hover) and (pointer: fine){
-    .continue:hover{ background:#23c483; color:#fff; box-shadow:0 15px 20px rgba(46,229,157,.4); transform:translateY(-7px) }
+    .continue:hover{ background:var(--accent); color:#fff; box-shadow:0 15px 20px var(--accent-glow); transform:translateY(-7px) }
   }
-  .continue:active{ background:#23c483; color:#fff; transform:translateY(-1px) }
+  .continue:active{ background:var(--accent); color:#fff; box-shadow:0 4px 10px var(--accent-glow); transform:translateY(-1px) }
 
   /* ===== 完成页 ===== */
   #doneView{display:none}
@@ -269,7 +270,7 @@
   .btn-primary{
     border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;
     font:inherit; font-weight:600; font-size:15px; padding:13px 26px; border-radius:12px;
-    cursor:pointer; box-shadow:0 6px 18px rgba(31,111,92,.25); align-self:flex-start;
+    cursor:pointer; box-shadow:0 6px 18px var(--accent-glow); align-self:flex-start;
   }
   .btn-primary:hover{filter:brightness(1.05)}
 
@@ -459,7 +460,7 @@
   }
   .tab .tib{ font-size:17px; line-height:1; filter:grayscale(1) opacity(.6); transition:.18s; display:block }
   .tab .tlb{ font-size:11.5px; letter-spacing:.5px; transition:.16s }
-  .tab.on{ color:var(--accent); background:linear-gradient(180deg, rgba(31,111,92,.09), rgba(31,111,92,.04)) }
+  .tab.on{ color:var(--accent); background:linear-gradient(180deg, var(--accent-a09), var(--accent-a04)) }
   .tab.on .tib{ filter:none; transform:translateY(-1px) scale(1.06) }
   .tab.on .tlb{ font-weight:700 }
   .tab:active{ background:var(--accent-soft) }
@@ -1174,19 +1175,19 @@
     cursor:pointer;
     outline:none;
   }
-  /* 悬停只在真正有指针的设备上生效，触屏点完不会一直卡在绿色 */
+  /* 悬停只在真正有指针的设备上生效，触屏点完不会一直卡在主题色 */
   @media (hover: hover) and (pointer: fine){
     .nb-cta:hover:not(:disabled){
-      background-color:#23c483;
-      box-shadow:0px 15px 20px rgba(46,229,157,.4);
+      background-color:var(--accent);
+      box-shadow:0px 15px 20px var(--accent-glow);
       color:#fff;
       transform:translateY(-7px);
     }
   }
-  /* 触摸按下即变绿，松手恢复正常态 */
+  /* 触摸按下即变主题色，松手恢复正常态 */
   .nb-cta:active:not(:disabled){
-    background-color:#23c483; color:#fff;
-    box-shadow:0px 4px 10px rgba(46,229,157,.35);
+    background-color:var(--accent); color:#fff;
+    box-shadow:0px 4px 10px var(--accent-glow);
     transform:translateY(-1px);
   }
   .nb-cta:disabled{
@@ -1550,7 +1551,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.9 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.10 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -3737,6 +3738,11 @@ function applyTheme(base, save){
   st.setProperty("--accent-line", mixColor(base, "#ffffff", .74));
   st.setProperty("--accent-line2", mixColor(base, "#ffffff", .62));
   st.setProperty("--accent-ink", mixColor(base, "#000000", .22));
+  { const [r,g,b] = hex2rgb(base);
+    st.setProperty("--accent-glow", `rgba(${r},${g},${b},.42)`);
+    st.setProperty("--accent-a09", `rgba(${r},${g},${b},.09)`);
+    st.setProperty("--accent-a04", `rgba(${r},${g},${b},.04)`);
+  }
   /* 主题底色：没选过的自定义主色就沿用当前底色，别把背景刷成白的 */
   st.setProperty("--bg", THEME_BG);
   st.setProperty("--bg-glow1", t ? t.g1 : mixColor(base, "#ffffff", .88));
@@ -5184,7 +5190,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.9";
+const APP_VER = "3.10";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
