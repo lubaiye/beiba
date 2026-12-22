@@ -10,9 +10,9 @@
 [![最新版本](https://img.shields.io/github/v/release/lubaiye/beiba?style=for-the-badge&color=1f6f5c&label=release)](https://github.com/lubaiye/beiba/releases/latest)
 [![Stars](https://img.shields.io/github/stars/lubaiye/beiba?style=for-the-badge&color=b98a1e&label=stars)](https://github.com/lubaiye/beiba/stargazers)
 
-![平台](https://img.shields.io/badge/平台-Windows%20·%20Android%20·%20Web-2f8f76?style=flat-square)
+![平台](https://img.shields.io/badge/平台-Android%20·%20Web-2f8f76?style=flat-square)
 ![题库](https://img.shields.io/badge/内置题库-思政%20100%20题%20·%20单选%2B多选-2f8f76?style=flat-square)
-![体积](https://img.shields.io/badge/单文件-约%20241%20KB-2f8f76?style=flat-square)
+![体积](https://img.shields.io/badge/单文件-约%20242%20KB-2f8f76?style=flat-square)
 ![依赖](https://img.shields.io/badge/依赖-零-2f8f76?style=flat-square)
 ![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-2f8f76?style=flat-square)
 
@@ -24,17 +24,16 @@
 
 | | 怎么用 | 适合 |
 | :--- | :--- | :--- |
-| 🌐 | 打开 [lubaiye.github.io/beiba](https://lubaiye.github.io/beiba/) | 什么都不装，试一下 |
-| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.6/beiba-v3.6.apk)，点开安装 | 手机上随时刷 |
-| 🪟 | 下载 [exe](https://github.com/lubaiye/beiba/releases/download/v3.6/beiba-win64-v3.6.exe)，双击就用 | 桌面全屏刷 |
+| 🌐 | 打开 [lubaiye.github.io/beiba](https://lubaiye.github.io/beiba/) | 什么都不装，电脑手机都能开 |
+| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.7/beiba-v3.7.apk)，点开安装 | 手机上随时刷 |
 
-> 三个端同一个题库、同一套同步码，进度可以互相搬。覆盖安装或替换 exe，进度、收藏、签到都在。
+> 网页和安卓是同一份代码、同一个题库、同一套同步码，进度可以互相搬。覆盖安装新版本，进度、收藏、签到都在。
 
 <details>
-<summary><b>第一次打开要注意的两件事</b></summary>
+<summary><b>第一次打开要注意的事</b></summary>
 
 - **手机装 APK**：提示「未知来源」时允许本次安装即可。
-- **Windows 开 exe**：未签名，首次可能被 SmartScreen 拦一下 → 更多信息 → 仍要运行。
+- **电脑上刷**：直接用浏览器打开网页版，或按 `F11` 全屏；进度存在当前浏览器里，换浏览器要先用同步码搬。
 
 </details>
 
@@ -95,36 +94,32 @@
 
 ---
 
-## 三端与数据
+## 两端与数据
 
-三端用同一套同步码：`BA1:` 裸 base64，`BA1d:` deflate-raw 压缩版，都只是文本，发给自己另一台设备就行。
+网页和安卓用同一套同步码：`BA1:` 裸 base64，`BA1d:` deflate-raw 压缩版，都只是文本，发给自己另一台设备就行。
 
 ```text
 手机 / 网页   设置 → 账号同步 → 复制同步码
-电脑版        设置 → 导出进度 / 导入进度（txt），或直接粘贴同步码
 ```
 
-没有服务器、没有账号、不联网上报：
+没有服务器、没有账号、不联网上报，数据只存在你正在用的那台设备上：
 
 | 端 | 数据在哪 |
 | :--- | :--- |
 | 网页 / 安卓 | 浏览器 `localStorage`，键名以 `gjg_` 开头 |
-| 电脑版 | `%LOCALAPPDATA%\BeiBa\desktop.json` |
 
 清浏览器数据或卸载重装会清进度，重要进度先用同步码导出。
 
 ---
 
-## 电脑版
+## 网页版也能当桌面用
 
-C# WinForms 自绘，不是套一层网页：
+单文件 HTML，双击就能开，也可以：
 
-- 启动即全屏，左下角退出按钮，四栏导航（背吧 / 分析 / 签到 / 设置）
-- 与网页版同题库同逻辑；某个题型题库里没有时，那一档自动置灰并回到「全部」
-- 多选题勾选作答，正确项标绿、错选标红，反馈条给出完整正确答案
-- 12 套主题一键换肤，背景图与透明度 5% 一档
+- 浏览器 `F11` 全屏，桌面端键盘 `1`–`4` / `A`–`D` 直接选答案
+- 添加到桌面 / 主屏幕，图标点开就是全屏应用
+- 12 套主题、自定义主色、背景图与透明度 5% 一档
 - 分析页导出错题本 / 背诵统计，章节统计随题库自动适配
-- 「检查更新」比对 GitHub 最新 Release 版本号
 
 ---
 
@@ -160,7 +155,8 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 
 | 版本 | 主要变化 |
 | :--- | :--- |
-| **v3.6** | 内置题库换成思政 100 题（单选 70 · 多选 30），章节按「测试 1」…「测试 5」；题库身份换新，进度独立存档；AI 整理提示词示例改成思政题材；电脑版修掉「换题库后停在没有题的题型档、误显示全部通关」 |
+| **v3.7** | 答题页按钮统一成新粗野主义胶囊风（白底柔影、悬停变绿上浮）：确认答案 / 上一题 / 退出复习 / 反馈区下一题一套语言；网页与安卓同步；取消 Windows 电脑版，专注网页 + 安卓 |
+| **v3.6** | 内置题库换成思政 100 题（单选 70 · 多选 30），章节按「测试 1」…「测试 5」；题库身份换新，进度独立存档；AI 整理提示词示例改成思政题材 |
 | **v3.5** | 支持多选题：勾选全部正确项点「确认答案」，集合完全一致才算对；筛选条扩成四档；导入认「（ ABD ）」「（A、C）」「答案：ABD」；AI 提示词改成四类题规则 |
 | **v3.4** | 答题卡上方新增题型筛选与各类通过数；某类背完单独提示，点「全部」继续 |
 | v3.3 | 错题重刷独立入口、导入错题本、横线数量自适应、长答案折叠、章节菜单跳章 |
@@ -185,11 +181,11 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 ## 仓库结构
 
 ```text
-index.html     # 全部功能，单文件（HTML + CSS + JS 内联，约 241 KB）
+index.html     # 全部功能，单文件（HTML + CSS + JS 内联，约 242 KB）
 README.md
 ```
 
-两个安装包挂在 [Releases](https://github.com/lubaiye/beiba/releases) 的资产里，仓库不放二进制——避免每次发版把仓库撑大。
+安装包挂在 [Releases](https://github.com/lubaiye/beiba/releases) 的资产里，仓库不放二进制——避免每次发版把仓库撑大。
 
 ---
 
