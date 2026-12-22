@@ -247,9 +247,13 @@
   .fb-title.no{color:var(--bad)}
   .fb-body{color:#44505e; line-height:1.6}
   .continue{
-    margin-left:auto; border:none; background:var(--ink); color:#fff; font:inherit;
-    font-size:13px; padding:8px 16px; border-radius:10px; cursor:pointer;
+    margin-left:auto; border:none; background:#fff; color:#000; font:inherit;
+    font-size:12px; padding:12px 26px; border-radius:45px; cursor:pointer;
+    letter-spacing:2.5px; font-weight:500; box-shadow:0 8px 15px rgba(0,0,0,.1);
+    transition:all .3s ease 0s;
   }
+  .continue:hover{ background:#23c483; color:#fff; box-shadow:0 15px 20px rgba(46,229,157,.4); transform:translateY(-7px) }
+  .continue:active{ transform:translateY(-1px) }
 
   /* ===== 完成页 ===== */
   #doneView{display:none}
@@ -981,7 +985,7 @@
     .opt{font-size:15px; padding:13px 12px; border-radius:12px; min-height:52px; align-items:center}
     .opt .ltr{width:24px; height:24px; font-size:12px}
     .feedback{margin-top:14px; font-size:13px}
-    .feedback .continue{margin-left:0; width:100%; padding:11px}
+    .feedback .continue{margin-left:0; width:100%; padding:13px}
     .opt.correct .txt, .opt.dim .txt{line-height:1.55}
     .done-grid{grid-template-columns:1fr 1fr}
     .done-actions{flex-direction:column; align-items:stretch; gap:10px}
@@ -1036,6 +1040,39 @@
     border:3px solid transparent; background-clip:content-box;
   }
   *::-webkit-scrollbar-thumb:hover{ background:rgba(27,36,48,.3); background-clip:content-box }
+
+  /* ===== 答题页按钮（Uiverse，样式按原样保留） =====
+     From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/stale-rattlesnake-87
+     MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+     .nb-cta 为原样尺寸；.nb-cta.sm 只缩小内边距，圆角/柔影/悬停变绿与上浮保持一致。 */
+  .nb-cta{
+    --nb-py:1.3em; --nb-px:3em;
+    padding:var(--nb-py) var(--nb-px);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:2.5px;
+    font-weight:500;
+    color:#000;
+    background-color:#fff;
+    border:none;
+    border-radius:45px;
+    box-shadow:0px 8px 15px rgba(0,0,0,.1);
+    transition:all .3s ease 0s;
+    cursor:pointer;
+    outline:none;
+  }
+  .nb-cta:hover:not(:disabled){
+    background-color:#23c483;
+    box-shadow:0px 15px 20px rgba(46,229,157,.4);
+    color:#fff;
+    transform:translateY(-7px);
+  }
+  .nb-cta:active:not(:disabled){ transform:translateY(-1px) }
+  .nb-cta:disabled{
+    background-color:#fff; color:#9c968b; cursor:default;
+    box-shadow:0px 6px 12px rgba(0,0,0,.06);
+  }
+  .nb-cta.sm{ --nb-py:.9em; --nb-px:1.7em; font-size:12px; letter-spacing:1.6px }
 </style>
 </head>
 <body>
@@ -1082,10 +1119,10 @@
     <div class="options" id="options"></div>
     <div class="feedback" id="feedback"></div>
     <div class="navrow">
-      <button class="navbtn" id="btnPrev" type="button">← 上一题</button>
-      <button class="navbtn navexit" id="btnExitReview" type="button">退出复习</button>
+      <button class="nb-cta sm" id="btnPrev" type="button">← 上一题</button>
+      <button class="nb-cta sm navexit" id="btnExitReview" type="button">退出复习</button>
       <span class="navhint">左滑下一题 · 右滑上一题</span>
-      <button class="navbtn" id="btnNext" type="button">下一题 →</button>
+      <button class="nb-cta" id="btnNext" type="button">下一题 →</button>
     </div>
   </section>
 
@@ -1362,7 +1399,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.3 · 电脑版 v3.3</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.7 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1370,11 +1407,8 @@
           <a class="dlbtn" id="apkDl"
              href="https://ccnhjm51t86v.doubao.link/app/app_17ma61vwd6z"
              rel="noopener">安卓安装包（走下载页）</a>
-          <a class="dlbtn" id="exeDl"
-             href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BnXjblxESoh9kbxXluUcORP4nzh"
-             rel="noopener">电脑版 .exe（Windows · v3.2）</a>
         </div>
-        <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑版 v3.2 是原生桌面程序，启动即全屏、左下角有退出按钮；设置页可换 12 套主题、自定义背景图与透明度、上传头像。单个 exe 双击即用，第一次打开可能被 Windows 拦一下，点「更多信息 → 仍要运行」就行。</div>
+        <div class="settip" style="margin-top:8px">下载页里永远是最新安装包，装了新版直接覆盖，刷题进度、收藏、签到记录都保留。<br>电脑上直接用浏览器打开网页版即可，进度存在本机浏览器里，和手机互不影响；要搬家就用下面的同步码。</div>
       </div>
     </details>
 
@@ -1481,7 +1515,7 @@
           <a href="https://lubaiye.github.io/beiba/" target="_blank" rel="noopener">Pages 网页版</a>
         </div>
         <div class="gitline">
-          公开仓库 <b>lubaiye/beiba</b>：网页版源码、安卓安装包、电脑版 exe 和历史 Release 都在里面。<br>
+          公开仓库 <b>lubaiye/beiba</b>：网页版源码、安卓安装包和历史 Release 都在里面。<br>
           用 Pages 打开的是同一份网页版；打不开或想提问题，直接去 Issue 里说就行。
         </div>
       </div>
@@ -2425,7 +2459,7 @@ function renderMultiOptions(interactive){
 
   const bar = document.createElement("div");
   bar.className = "multibar";
-  bar.innerHTML = `<button class="msub" type="button" id="btnSubmitMulti">确认答案</button><span class="mhint"></span>`;
+  bar.innerHTML = `<button class="nb-cta sm" type="button" id="btnSubmitMulti">确认答案</button><span class="mhint"></span>`;
   elFb.parentNode.insertBefore(bar, elFb);
   bar.querySelector("#btnSubmitMulti").addEventListener("click", submitMulti);
   syncMultiBar();
@@ -4986,7 +5020,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.6";
+const APP_VER = "3.7";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";
