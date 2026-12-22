@@ -3,8 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1f6f5c">
+<meta name="theme-color" content="#4b57e0">
 <title>背吧</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="背吧">
+  <meta property="og:title" content="背吧 · 把题库刷成肌肉记忆">
+  <meta property="og:description" content="答对才走、答错回头，按掌握度归档。网页即开即用，安卓可装 APK，题库也能自己导入。">
+  <meta property="og:url" content="https://lubaiye.github.io/beiba/">
+  <meta property="og:image" content="https://lubaiye.github.io/beiba/brand/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="背吧 · 把题库刷成肌肉记忆">
+  <meta name="twitter:description" content="答对才走、答错回头，按掌握度归档。网页即开即用，安卓可装 APK，题库也能自己导入。">
+  <meta name="twitter:image" content="https://lubaiye.github.io/beiba/brand/og.jpg">
 <meta name="description" content="背吧 · 背题库的小工具：单选／多选／填空简单混排，答对若干次即通关归档，也支持导入自己的题库。">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -18,11 +30,11 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --ink:#1b2430; --muted:#6b7684; --line:#e7e3da; --bg:#f6f4ef;
-    --accent:#1f6f5c; --accent-2:#2f8f76; --accent-soft:#e8f3ee;
-    --accent-line:#cfe6dc; --accent-line2:#bfd8ce; --accent-ink:#264a41;
-    --accent-glow:rgba(31,111,92,.42); --accent-a09:rgba(31,111,92,.09); --accent-a04:rgba(31,111,92,.04); --accent-a40:rgba(31,111,92,.40); --accent-a72:rgba(31,111,92,.74);
-    --bg-glow1:#e9efe9; --bg-glow2:#f3ecdf;
+    --ink:#1b2430; --muted:#6b7684; --line:#e7e3da; --bg:#f5f6fd;
+    --accent:#4b57e0; --accent-2:#6872e5; --accent-soft:#edeefc;
+    --accent-line:#d0d3f7; --accent-line2:#bbbff3; --accent-ink:#3a44af;
+    --accent-glow:rgba(75,87,224,.42); --accent-a09:rgba(75,87,224,.09); --accent-a04:rgba(75,87,224,.04); --accent-a40:rgba(75,87,224,.40); --accent-a72:rgba(75,87,224,.74);
+    --bg-glow1:#e7eafc; --bg-glow2:#eff1fd;
     --gold:#b98a1e;
     --bad:#c0392b; --bad-soft:#fdecea; --good:#1f7a63; --good-soft:#e9f6f1;
     --shadow:0 18px 44px rgba(27,36,48,.075), 0 3px 10px rgba(27,36,48,.04);
@@ -1693,7 +1705,7 @@
     <details class="acc" id="accApk">
       <summary>
         <span class="accico">📦</span>
-        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.16 · 网页版即开即用</small></span>
+        <span class="accmain"><b>下载客户端</b><small id="accApkSub">安卓 v3.17 · 网页版即开即用</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1736,7 +1748,7 @@
     <details class="acc" id="accTheme">
       <summary>
         <span class="accico">🎨</span>
-        <span class="accmain"><b>主题</b><small id="accThemeSub">松绿</small></span>
+        <span class="accmain"><b>主题</b><small id="accThemeSub">靛蓝</small></span>
         <span class="accarrow">›</span>
       </summary>
       <div class="accbd">
@@ -1747,12 +1759,12 @@
           <i class="custdot" aria-hidden="true"></i>自定义主色<span class="custarrow">›</span>
         </button>
         <div class="themecustom" id="custBox" hidden>
-          <label class="swpick" title="点方块挑颜色"><input type="color" id="swCustom" value="#1f6f5c"><b>取色器</b></label>
-          <input class="hexin" id="hexCustom" type="text" maxlength="7" placeholder="#1f6f5c"
+          <label class="swpick" title="点方块挑颜色"><input type="color" id="swCustom" value="#4b57e0"><b>取色器</b></label>
+          <input class="hexin" id="hexCustom" type="text" maxlength="7" placeholder="#4b57e0"
                  spellcheck="false" autocomplete="off" aria-label="输入主色色值">
           <button class="custbtn" id="hexApply" type="button">应用</button>
           <button class="custbtn ghost" id="themeReset" type="button">恢复默认</button>
-          <span class="hexerr" id="hexErr">色值要像 #1f6f5c 这样</span>
+          <span class="hexerr" id="hexErr">色值要像 #4b57e0 这样</span>
         </div>
       </div>
     </details>
@@ -3859,20 +3871,19 @@ function copyPrompt(){
 /* ==================================================================
    主题色 / 背景图
    ================================================================== */
-const TKEY = "gjg_theme_v1";   // {accent:"#1f6f5c", bg:"#f6f4ef"}
+const TKEY = "gjg_theme_v1";   // {accent:"#4b57e0", bg:"#f5f6fd"}
 const GKEY = "gjg_bg_v1";      // {img:"data:image/jpeg;base64,...", op:35}
-// 主题 = 主色 + 页面底色 + 两团背景光晕，12 套
+// 主题 = 主色 + 页面底色 + 两团背景光晕，6 套（首套即品牌色）
 const THEMES = [
-  { n:"松绿",   c:"#1f6f5c", bg:"#f6f4ef", g1:"#e9efe9", g2:"#f3ecdf" },
-  { n:"靛蓝",   c:"#2b5ea8", bg:"#f4f6fa", g1:"#e4ecf8", g2:"#eef2f9" },
+  { n:"靛蓝",   c:"#4b57e0", bg:"#f5f6fd", g1:"#e7eafc", g2:"#eff1fd" },
   { n:"雾紫",   c:"#6a5a9e", bg:"#f7f5fa", g1:"#eee9f6", g2:"#f3eef8" },
   { n:"赤陶",   c:"#b0553a", bg:"#faf5f1", g1:"#f7e7df", g2:"#f9efe7" },
   { n:"石墨",   c:"#2f3946", bg:"#f3f4f6", g1:"#e6e9ee", g2:"#eff1f4" },
   { n:"玫红",   c:"#a8456a", bg:"#fbf4f6", g1:"#f8e7ee", g2:"#fbeef3" },
   { n:"琥珀",   c:"#a1731c", bg:"#fbf7ee", g1:"#f6ecda", g2:"#faf3e3" }
 ];
-let THEME = "#1f6f5c";
-let THEME_BG = "#f6f4ef";
+let THEME = "#4b57e0";
+let THEME_BG = "#f5f6fd";
 let BG_IMG = "";
 
 function hex2rgb(h){
@@ -3969,7 +3980,7 @@ function renderSwatches(){
     h.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); applyHex(); } });
     h.addEventListener("input", () => { if(err) err.classList.remove("show"); });
   }
-  if(resetBtn) resetBtn.addEventListener("click", () => applyTheme("#1f6f5c"));
+  if(resetBtn) resetBtn.addEventListener("click", () => applyTheme("#4b57e0"));
 
   /* 单独一行的「自定义主色」按钮：展开 / 收起下面的取色器与手填色值 */
   const toggle = document.getElementById("custToggle");
@@ -4043,6 +4054,11 @@ function initAppearance(){
     const t = JSON.parse(localStorage.getItem(TKEY) || "null");
     if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.accent || "")) THEME = t.accent;
     if(t && /^#[0-9a-fA-F]{3,6}$/.test(t.bg || "")) THEME_BG = t.bg;
+    /* 品牌色换代：以前存的旧品牌色（松绿、旧靛蓝）自动升级成新品牌靛蓝 */
+    const OLD_BRAND = ["#1f6f5c", "#2b5ea8"];
+    if(OLD_BRAND.indexOf(String(THEME).toLowerCase()) >= 0){
+      THEME = "#4b57e0"; THEME_BG = "#f5f6fd";
+    }
   }catch(e){}
   applyTheme(THEME, false);
 
@@ -5394,7 +5410,7 @@ function jumpToQuestion(i){
    意见与反馈
    ================================================================== */
 const FBKEY = "gjg_fb_v1";
-const APP_VER = "3.16";
+const APP_VER = "3.17";
 const REPO_URL = "https://github.com/lubaiye/beiba";
 const FB_QQ = "2497407644";
 const FB_EMAIL = "2497407644@qq.com";

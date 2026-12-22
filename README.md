@@ -14,7 +14,7 @@
 
 ![平台](https://img.shields.io/badge/平台-Android%20·%20Web-2f8f76?style=flat-square)
 ![题库](https://img.shields.io/badge/内置题库-思政%20100%20题%20·%20单选%2B多选-2f8f76?style=flat-square)
-![体积](https://img.shields.io/badge/单文件-约%20252%20KB-2f8f76?style=flat-square)
+![体积](https://img.shields.io/badge/单文件-约%20274%20KB-2f8f76?style=flat-square)
 ![依赖](https://img.shields.io/badge/依赖-零-2f8f76?style=flat-square)
 ![数据](https://img.shields.io/badge/数据-只存本机%20·%20不联网-2f8f76?style=flat-square)
 
@@ -27,7 +27,7 @@
 | | 怎么用 | 适合 |
 | :--- | :--- | :--- |
 | 🌐 | 打开 [lubaiye.github.io/beiba](https://lubaiye.github.io/beiba/) | 什么都不装，电脑手机都能开 |
-| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.16/beiba-v3.16.apk)，点开安装 | 手机上随时刷 |
+| 📱 | 下载 [APK](https://github.com/lubaiye/beiba/releases/download/v3.17/beiba-v3.17.apk)，点开安装 | 手机上随时刷 |
 
 > 网页和安卓是同一份代码、同一个题库、同一套同步码，进度可以互相搬。覆盖安装新版本，进度、收藏、签到都在。
 
@@ -157,6 +157,7 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 
 | 版本 | 主要变化 |
 | :--- | :--- |
+| **v3.17** | 品牌色统一到靛蓝：默认主题换成 `#4B57E0`（老的松绿与旧靛蓝自动升级过去），主题精简到 6 套，界面与图标终于一个色；补上一直缺的 `sw.js`，断网也能开；分享链接带预览大图 |
 | **v3.16** | 换上吉祥物「背背」的图标：安卓桌面图标改成靛蓝圆角版（五档分辨率全套替换），网页 favicon 换成同一枚小图内联，PWA 安装图标与 iOS 添加到主屏幕也一起换 |
 | **v3.15** | 修好收藏开关的两处毛病：手机上点完不再只剩一个空白黑边胶囊（收藏后改成淡主题色底 + 实心书签，状态一眼看得见）；鼠标悬停改成整颗胶囊铺上主题色、书签适度放大，右上角那团黑边残影没了 |
 | **v3.14** | 题卡右上角的五角星换成 Save 开关：一颗「收藏」胶囊配书签图标，鼠标扫过书签放大铺满整颗胶囊、文字右移让位，已收藏时书签是实心，点击回弹一下 |
@@ -211,7 +212,7 @@ A、事关国家主权、安全、发展利益　B、事关香港、澳门长期
 ## 仓库结构
 
 ```text
-index.html     # 全部功能，单文件（HTML + CSS + JS 内联，约 242 KB）
+index.html     # 全部功能，单文件（HTML + CSS + JS 内联，约 274 KB）
 README.md
 brand/         # 吉祥物「背背」：横幅、头像、图标、六枚表情贴纸
 ```
